@@ -1,0 +1,689 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>World Workspace Design V1</title>
+    <style>
+      :root {
+        color: #171717;
+        background: #0d100f;
+        font-family:
+          Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+          "Segoe UI", sans-serif;
+      }
+
+      * { box-sizing: border-box; }
+      body { margin: 0; min-width: 1180px; background: #0d100f; }
+
+      .frame {
+        min-height: 100vh;
+        display: grid;
+        grid-template-rows: 64px minmax(0, 1fr);
+        overflow: hidden;
+        background:
+          radial-gradient(circle at 38% 23%, rgba(255, 255, 255, 0.58), transparent 17rem),
+          radial-gradient(circle at 49% 52%, rgba(255, 107, 43, 0.12), transparent 27rem),
+          radial-gradient(circle at 72% 56%, rgba(124, 224, 255, 0.18), transparent 30rem),
+          linear-gradient(135deg, #eee8dc 0%, #dcebe6 100%);
+      }
+
+      .topbar {
+        z-index: 5;
+        display: grid;
+        grid-template-columns: 300px 1fr 360px;
+        align-items: center;
+        padding: 0 18px;
+        border-bottom: 1px solid rgba(23, 23, 23, 0.1);
+        background: rgba(255, 250, 241, 0.88);
+        backdrop-filter: blur(18px);
+      }
+
+      .brand, .tabs, .actions, .env-row, .env-main, .param-head,
+      .stage-actions, .canvas-tools, .status-row {
+        display: flex;
+        align-items: center;
+      }
+
+      .brand { gap: 12px; }
+      .back, .icon-btn, .env-icon { display: grid; place-items: center; }
+      .back {
+        width: 34px;
+        height: 34px;
+        border: 0;
+        border-radius: 9px;
+        background: #171717;
+        color: #fffaf0;
+        font-size: 1rem;
+      }
+
+      .eyebrow {
+        margin: 0;
+        color: #ff6b2b;
+        font-size: 0.62rem;
+        font-weight: 900;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+      .brand strong {
+        display: block;
+        margin-top: 2px;
+        font-size: 0.9rem;
+        line-height: 1.05;
+      }
+
+      .tabs {
+        justify-self: center;
+        gap: 4px;
+        padding: 4px;
+        border-radius: 12px;
+        background: #ebe4d8;
+      }
+      .tab {
+        min-width: 92px;
+        height: 34px;
+        border: 0;
+        border-radius: 8px;
+        background: transparent;
+        color: #665d53;
+        font: inherit;
+        font-size: 0.66rem;
+        font-weight: 900;
+        text-transform: uppercase;
+      }
+      .tab.is-active { background: #171717; color: #fffaf0; }
+      .actions { justify-self: end; gap: 8px; }
+      .icon-btn, .text-btn {
+        height: 34px;
+        border: 0;
+        border-radius: 9px;
+        background: rgba(255, 250, 241, 0.82);
+        box-shadow: 0 0 0 1px rgba(23, 23, 23, 0.08) inset;
+        color: #171717;
+        font: inherit;
+        font-size: 0.66rem;
+        font-weight: 900;
+        text-transform: uppercase;
+      }
+      .icon-btn { width: 34px; }
+      .text-btn { padding: 0 12px; }
+      .capture { background: #d7ff64; box-shadow: none; }
+
+      .main {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 444px;
+        min-height: 0;
+      }
+
+      .stage {
+        position: relative;
+        min-width: 0;
+        overflow: hidden;
+      }
+      .stage-grid {
+        position: absolute;
+        inset: 0;
+        background-image:
+          linear-gradient(rgba(23, 23, 23, 0.055) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(23, 23, 23, 0.045) 1px, transparent 1px);
+        background-size: 48px 48px;
+        mask-image: radial-gradient(circle at 50% 52%, black, transparent 72%);
+        opacity: 0.55;
+      }
+
+      .world-dome {
+        position: absolute;
+        left: 50%;
+        top: 51%;
+        width: 640px;
+        height: 640px;
+        border-radius: 50%;
+        transform: translate(-50%, -50%);
+        background:
+          radial-gradient(circle at 38% 30%, rgba(255, 255, 255, 0.8), transparent 13%),
+          radial-gradient(circle at 70% 62%, rgba(124, 224, 255, 0.32), transparent 23%),
+          radial-gradient(circle at 36% 66%, rgba(255, 107, 43, 0.18), transparent 28%),
+          linear-gradient(135deg, rgba(255, 250, 241, 0.62), rgba(11, 17, 19, 0.1));
+        box-shadow:
+          inset 0 0 0 1px rgba(23, 23, 23, 0.08),
+          inset 0 -120px 120px rgba(23, 23, 23, 0.08);
+        opacity: 0.85;
+      }
+      .world-horizon {
+        position: absolute;
+        left: 50%;
+        bottom: 23%;
+        width: 720px;
+        height: 1px;
+        transform: translateX(-50%);
+        background: linear-gradient(90deg, transparent, rgba(23, 23, 23, 0.28), transparent);
+      }
+      .model {
+        position: absolute;
+        left: 50%;
+        top: 52%;
+        width: 276px;
+        height: 364px;
+        transform: translate(-50%, -47%) rotate(-3deg);
+        border-radius: 26px;
+        background:
+          linear-gradient(90deg, rgba(23, 23, 23, 0.18), transparent 15%, transparent 85%, rgba(23, 23, 23, 0.13)),
+          linear-gradient(180deg, #171717 0 20%, #ff6b2b 20% 35%, #d8fff5 35% 100%);
+        box-shadow: 0 46px 100px rgba(58, 45, 26, 0.28);
+      }
+      .model::before {
+        content: "";
+        position: absolute;
+        left: 32px;
+        right: 32px;
+        top: 142px;
+        height: 62px;
+        border: 1px solid rgba(23, 23, 23, 0.18);
+        border-radius: 10px;
+        background: rgba(255, 250, 241, 0.2);
+      }
+      .model::after {
+        content: "";
+        position: absolute;
+        left: 42px;
+        right: 42px;
+        bottom: 50px;
+        height: 12px;
+        border-radius: 999px;
+        background: #171717;
+      }
+      .ground {
+        position: absolute;
+        left: 50%;
+        bottom: 16%;
+        width: 560px;
+        height: 88px;
+        border-radius: 50%;
+        background:
+          radial-gradient(ellipse at center, rgba(23, 23, 23, 0.22), rgba(23, 23, 23, 0.04) 58%, transparent 72%);
+        filter: blur(2px);
+        transform: translateX(-50%) perspective(340px) rotateX(64deg);
+      }
+
+      .summary, .world-card {
+        position: absolute;
+        border-radius: 14px;
+        background: rgba(255, 250, 241, 0.74);
+        box-shadow:
+          0 18px 48px rgba(58, 45, 26, 0.08),
+          0 0 0 1px rgba(23, 23, 23, 0.07) inset;
+        backdrop-filter: blur(16px);
+      }
+      .summary {
+        top: 26px;
+        left: 28px;
+        width: 370px;
+        padding: 14px;
+      }
+      .summary h1 {
+        margin: 6px 0 0;
+        font-size: 1.18rem;
+        line-height: 1.05;
+      }
+      .summary p:not(.eyebrow) {
+        margin: 7px 0 0;
+        color: #5f574f;
+        font-size: 0.78rem;
+        line-height: 1.45;
+      }
+      .world-card {
+        right: 8%;
+        top: 22%;
+        width: 218px;
+        padding: 12px;
+        background: rgba(23, 23, 23, 0.9);
+        color: #fffaf0;
+      }
+      .world-card strong {
+        display: block;
+        margin-bottom: 5px;
+        font-size: 0.82rem;
+      }
+      .world-card p {
+        margin: 0;
+        color: rgba(255, 250, 241, 0.7);
+        font-size: 0.72rem;
+        line-height: 1.4;
+      }
+
+      .stage-actions, .canvas-tools {
+        position: absolute;
+        gap: 8px;
+      }
+      .stage-actions { left: 28px; bottom: 26px; }
+      .canvas-tools { right: 26px; bottom: 26px; gap: 6px; }
+      .primary-stage, .secondary-stage {
+        height: 38px;
+        border: 0;
+        border-radius: 10px;
+        padding: 0 13px;
+        font: inherit;
+        font-size: 0.66rem;
+        font-weight: 900;
+        text-transform: uppercase;
+      }
+      .primary-stage { background: #171717; color: #fffaf0; }
+      .secondary-stage {
+        background: rgba(255, 250, 241, 0.82);
+        box-shadow: 0 0 0 1px rgba(23, 23, 23, 0.08) inset;
+        color: #171717;
+      }
+
+      .rail {
+        display: grid;
+        grid-template-rows: auto minmax(0, 1fr);
+        min-height: 0;
+        border-left: 1px solid rgba(23, 23, 23, 0.1);
+        background: rgba(255, 250, 241, 0.94);
+      }
+      .rail-header { padding: 20px 20px 14px; }
+      .rail-title-row {
+        display: flex;
+        align-items: start;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .rail h2 {
+        margin: 5px 0 0;
+        font-size: 1.45rem;
+        font-weight: 650;
+        line-height: 1.04;
+      }
+      .count {
+        display: inline-flex;
+        align-items: center;
+        height: 30px;
+        padding: 0 9px;
+        border-radius: 8px;
+        background: #f0eadf;
+        font-size: 0.64rem;
+        font-weight: 900;
+        text-transform: uppercase;
+        white-space: nowrap;
+      }
+      .rail-scroll {
+        min-height: 0;
+        overflow: hidden;
+        padding: 0 20px 20px;
+        display: grid;
+        align-content: start;
+        gap: 15px;
+      }
+      .section + .section {
+        padding-top: 15px;
+        border-top: 1px solid rgba(23, 23, 23, 0.08);
+      }
+      .section-label {
+        margin: 0 0 10px;
+        color: #71685d;
+        font-size: 0.64rem;
+        font-weight: 900;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .env-list, .param-grid, .toggle-grid, .status-grid {
+        display: grid;
+        gap: 7px;
+      }
+      .env-row {
+        justify-content: space-between;
+        gap: 8px;
+        min-height: 44px;
+        padding: 7px 8px;
+        border-radius: 10px;
+        background: #f0eadf;
+        box-shadow: 0 0 0 1px rgba(23, 23, 23, 0.06) inset;
+      }
+      .env-row.is-selected {
+        background: #171717;
+        color: #fffaf0;
+        box-shadow: none;
+      }
+      .env-main { gap: 8px; min-width: 0; }
+      .env-icon {
+        width: 27px;
+        height: 27px;
+        border-radius: 8px;
+        background: var(--tone);
+        color: #171717;
+        font-size: 0.68rem;
+        font-weight: 950;
+      }
+      .env-copy { min-width: 0; }
+      .env-copy strong {
+        display: block;
+        overflow: hidden;
+        font-size: 0.75rem;
+        line-height: 1.05;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .env-copy span {
+        display: block;
+        margin-top: 2px;
+        overflow: hidden;
+        color: #6b6259;
+        font-size: 0.58rem;
+        font-weight: 850;
+        text-overflow: ellipsis;
+        text-transform: uppercase;
+        white-space: nowrap;
+      }
+      .is-selected .env-copy span { color: rgba(255, 250, 240, 0.58); }
+      .env-status {
+        color: #7b7166;
+        font-size: 0.58rem;
+        font-weight: 900;
+        text-transform: uppercase;
+      }
+      .is-selected .env-status { color: #d7ff64; }
+
+      .param-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px 10px;
+      }
+      .param { display: grid; gap: 7px; }
+      .param.wide { grid-column: 1 / -1; }
+      .param-head {
+        justify-content: space-between;
+        gap: 10px;
+        font-size: 0.68rem;
+        font-weight: 850;
+        text-transform: uppercase;
+      }
+      .param-name {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .help {
+        display: grid;
+        place-items: center;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: #ebe4d8;
+        color: #6b6259;
+        font-size: 0.62rem;
+        font-weight: 900;
+      }
+      .slider {
+        height: 8px;
+        border-radius: 999px;
+        background: linear-gradient(90deg, var(--accent) 0 var(--value), #e2dbcf var(--value));
+      }
+      .toggle-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 6px;
+      }
+      .toggle {
+        height: 33px;
+        border: 0;
+        border-radius: 8px;
+        background: #f0eadf;
+        color: #171717;
+        font: inherit;
+        font-size: 0.61rem;
+        font-weight: 900;
+        text-transform: uppercase;
+      }
+      .toggle.is-active { background: #171717; color: #fffaf0; }
+
+      .status-card, .mapping {
+        padding: 12px;
+        border-radius: 12px;
+      }
+      .status-card {
+        background: #f0eadf;
+        box-shadow: 0 0 0 1px rgba(23, 23, 23, 0.08) inset;
+      }
+      .status-card p {
+        margin: 0 0 9px;
+        color: #5f574f;
+        font-size: 0.68rem;
+        line-height: 1.42;
+      }
+      .status-grid { gap: 6px; }
+      .status-row {
+        justify-content: space-between;
+        min-height: 24px;
+        color: #5c544b;
+        font-size: 0.61rem;
+        font-weight: 900;
+        text-transform: uppercase;
+      }
+      .status-row b { color: #171717; }
+      .mapping {
+        background: #171717;
+        color: #fffaf0;
+      }
+      .mapping .section-label {
+        margin-bottom: 0;
+        color: #7ce0ff;
+      }
+      .mapping p {
+        margin: 8px 0 0;
+        color: rgba(255, 250, 241, 0.72);
+        font-size: 0.71rem;
+        line-height: 1.45;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="frame">
+      <header class="topbar">
+        <div class="brand">
+          <button class="back" type="button">&larr;</button>
+          <div>
+            <p class="eyebrow">Showcase Lab</p>
+            <strong>Material & Lighting Control Lab</strong>
+          </div>
+        </div>
+        <nav class="tabs" aria-label="Workspace">
+          <button class="tab" type="button">Light</button>
+          <button class="tab" type="button">Material</button>
+          <button class="tab" type="button">Texture</button>
+          <button class="tab is-active" type="button">World</button>
+        </nav>
+        <div class="actions">
+          <button class="icon-btn" type="button">R</button>
+          <button class="text-btn" type="button">Copy JSON</button>
+          <button class="text-btn capture" type="button">Capture</button>
+        </div>
+      </header>
+
+      <main class="main">
+        <section class="stage" aria-label="World workspace design mockup">
+          <div class="stage-grid" aria-hidden="true"></div>
+          <div class="world-dome" aria-hidden="true"></div>
+          <div class="world-horizon" aria-hidden="true"></div>
+          <div class="ground" aria-hidden="true"></div>
+          <div class="model" aria-hidden="true"></div>
+          <aside class="summary">
+            <p class="eyebrow">World look-dev</p>
+            <h1>Studio environment with PMREM reflection</h1>
+            <p>
+              World controls define the global scene mood: environment,
+              background, exposure, ground contact, camera, and final render tone.
+            </p>
+          </aside>
+          <div class="world-card">
+            <strong>Environment affects material</strong>
+            <p>Clearcoat, metalness, and transmission read the world reflection even when direct lights stay unchanged.</p>
+          </div>
+
+          <div class="stage-actions">
+            <button class="primary-stage" type="button">Compare world on/off</button>
+            <button class="secondary-stage" type="button">Show horizon</button>
+            <button class="secondary-stage" type="button">Reset camera</button>
+          </div>
+          <div class="canvas-tools">
+            <button class="icon-btn" type="button">+</button>
+            <button class="icon-btn" type="button">-</button>
+            <button class="icon-btn" type="button">F</button>
+          </div>
+        </section>
+
+        <aside class="rail" aria-label="World control panel design mockup">
+          <header class="rail-header">
+            <div class="rail-title-row">
+              <div>
+                <p class="eyebrow">World controls</p>
+                <h2>Set environment, camera, and render mood</h2>
+              </div>
+              <span class="count">PMREM ready</span>
+            </div>
+          </header>
+
+          <div class="rail-scroll">
+            <section class="section">
+              <p class="section-label">Environment preset</p>
+              <div class="env-list">
+                <div class="env-row is-selected">
+                  <div class="env-main">
+                    <span class="env-icon" style="--tone:#d7ff64">S</span>
+                    <div class="env-copy">
+                      <strong>Studio PMREM</strong>
+                      <span>neutral reflection for product material</span>
+                    </div>
+                  </div>
+                  <span class="env-status">Active</span>
+                </div>
+                <div class="env-row">
+                  <div class="env-main">
+                    <span class="env-icon" style="--tone:#7ce0ff">G</span>
+                    <div class="env-copy">
+                      <strong>Warm grid</strong>
+                      <span>showcase floor and soft colored mood</span>
+                    </div>
+                  </div>
+                  <span class="env-status">Scene</span>
+                </div>
+                <div class="env-row">
+                  <div class="env-main">
+                    <span class="env-icon" style="--tone:#ffb26f">D</span>
+                    <div class="env-copy">
+                      <strong>Dark room</strong>
+                      <span>contrast test for clearcoat and rim light</span>
+                    </div>
+                  </div>
+                  <span class="env-status">Test</span>
+                </div>
+              </div>
+            </section>
+
+            <section class="section">
+              <p class="section-label">Environment response</p>
+              <div class="param-grid">
+                <div class="param">
+                  <div class="param-head">
+                    <span class="param-name">Env intensity <span class="help">?</span></span>
+                    <b>0.85</b>
+                  </div>
+                  <div class="slider" style="--accent:#7ce0ff;--value:85%"></div>
+                </div>
+                <div class="param">
+                  <div class="param-head">
+                    <span class="param-name">Background blur <span class="help">?</span></span>
+                    <b>0.28</b>
+                  </div>
+                  <div class="slider" style="--accent:#ff6b2b;--value:28%"></div>
+                </div>
+                <div class="param">
+                  <div class="param-head">
+                    <span class="param-name">Rotation <span class="help">?</span></span>
+                    <b>34 deg</b>
+                  </div>
+                  <div class="slider" style="--accent:#d7ff64;--value:34%"></div>
+                </div>
+                <div class="param">
+                  <div class="param-head">
+                    <span class="param-name">Ambient fill <span class="help">?</span></span>
+                    <b>0.36</b>
+                  </div>
+                  <div class="slider" style="--accent:#171717;--value:36%"></div>
+                </div>
+              </div>
+            </section>
+
+            <section class="section">
+              <p class="section-label">Background and ground</p>
+              <div class="toggle-grid">
+                <button class="toggle is-active" type="button">Canvas bg</button>
+                <button class="toggle" type="button">Solid</button>
+                <button class="toggle" type="button">Transparent</button>
+                <button class="toggle is-active" type="button">Ground</button>
+                <button class="toggle is-active" type="button">Contact</button>
+                <button class="toggle" type="button">Fog</button>
+              </div>
+            </section>
+
+            <section class="section">
+              <p class="section-label">Tone and camera</p>
+              <div class="param-grid">
+                <div class="param">
+                  <div class="param-head">
+                    <span class="param-name">Exposure <span class="help">?</span></span>
+                    <b>1.00</b>
+                  </div>
+                  <div class="slider" style="--accent:#ff6b2b;--value:50%"></div>
+                </div>
+                <div class="param">
+                  <div class="param-head">
+                    <span class="param-name">Contrast <span class="help">?</span></span>
+                    <b>0.12</b>
+                  </div>
+                  <div class="slider" style="--accent:#171717;--value:42%"></div>
+                </div>
+                <div class="param">
+                  <div class="param-head">
+                    <span class="param-name">Camera FOV <span class="help">?</span></span>
+                    <b>38 deg</b>
+                  </div>
+                  <div class="slider" style="--accent:#7ce0ff;--value:38%"></div>
+                </div>
+                <div class="param">
+                  <div class="param-head">
+                    <span class="param-name">Shadow opacity <span class="help">?</span></span>
+                    <b>0.42</b>
+                  </div>
+                  <div class="slider" style="--accent:#d7ff64;--value:42%"></div>
+                </div>
+              </div>
+            </section>
+
+            <section class="section">
+              <p class="section-label">Render checks</p>
+              <div class="status-card">
+                <p>Use this to understand whether the final image problem comes from world setup or from material/light controls.</p>
+                <div class="status-grid">
+                  <div class="status-row"><span>Tone mapping</span><b>ACES</b></div>
+                  <div class="status-row"><span>Output color space</span><b>sRGB</b></div>
+                  <div class="status-row"><span>PMREM generation</span><b>Ready</b></div>
+                  <div class="status-row"><span>Transparent export</span><b>Optional</b></div>
+                </div>
+              </div>
+            </section>
+
+            <section class="mapping">
+              <p class="section-label">Developer mapping</p>
+              <p>
+                Environment controls map to scene.environment, scene.background,
+                PMREMGenerator, environmentIntensity, backgroundBlurriness,
+                backgroundRotation, toneMapping, toneMappingExposure, camera.fov,
+                fog, ground plane, contact shadow opacity, renderer outputColorSpace,
+                and transparent capture settings.
+              </p>
+            </section>
+          </div>
+        </aside>
+      </main>
+    </div>
+  </body>
+</html>
