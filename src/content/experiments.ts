@@ -14,6 +14,20 @@ export type Experiment = {
 
 export const experiments: Experiment[] = [
   {
+    id: 'product-uv-design-lab',
+    name: 'Product UV Design Lab',
+    description:
+      '2D packaging UV artwork editor with a live Three.js CanvasTexture preview on an inspectable product box.',
+    renderer: 'raw-three',
+    href: '/lab/product-uv-design-lab',
+    preview: {
+      title: 'UV Lab',
+      tone: '#ff6b2b',
+      pattern: 'texture',
+      size: 'wide',
+    },
+  },
+  {
     id: 'material-texture-model',
     name: 'Material Texture Model',
     description:
