@@ -1,0 +1,184 @@
+<h2>Material & Lighting Control Lab - four panel review</h2>
+<p class="subtitle">Four top-level workspaces for review: Light, Material, Texture, and World. Each keeps the same canvas, but changes the right-side control panel and visible scene helpers.</p>
+
+<div class="cards">
+  <div class="card" data-choice="light" onclick="toggleSelect(this)">
+    <div class="card-image" style="background:#f3f0ea;align-items:stretch;justify-content:stretch;padding:12px">
+      <div style="width:100%;display:grid;grid-template-columns:1fr 190px;gap:10px">
+        <div style="position:relative;background:linear-gradient(135deg,#eee8dc,#dcebe6);border-radius:10px;overflow:hidden">
+          <div style="position:absolute;left:50%;top:52%;width:84px;height:116px;transform:translate(-50%,-50%);border-radius:12px;background:linear-gradient(#fffaf1 0 30%,#ff6b2b 30% 42%,#fffaf1 42%)"></div>
+          <div style="position:absolute;left:62%;top:24%;width:52px;height:34px;border:2px solid rgba(255,107,43,.7);border-radius:8px;background:rgba(255,107,43,.08);transform:rotate(-16deg)"></div>
+          <div style="position:absolute;left:34%;top:26%;width:34px;height:34px;border:2px solid rgba(124,224,255,.7);border-radius:50%;background:rgba(124,224,255,.08)"></div>
+          <div style="position:absolute;left:50%;bottom:22%;width:160px;height:26px;transform:translateX(-50%) perspective(200px) rotateX(60deg);border-radius:50%;background:rgba(58,45,26,.15);filter:blur(3px)"></div>
+        </div>
+        <div style="background:#fffaf1;border-left:1px solid rgba(23,23,23,.1);padding:10px;display:grid;align-content:start;gap:8px">
+          <strong style="font-size:13px">Light Controls</strong>
+          <span style="height:24px;background:#171717;border-radius:7px"></span>
+          <span style="height:8px;background:linear-gradient(90deg,#ff6b2b 68%,#e2dbcf 68%);border-radius:999px"></span>
+          <span style="height:8px;background:linear-gradient(90deg,#7ce0ff 74%,#e2dbcf 74%);border-radius:999px"></span>
+          <span style="height:8px;background:linear-gradient(90deg,#d7ff64 42%,#e2dbcf 42%);border-radius:999px"></span>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>Light</h3>
+      <p>Add, select, move, visualize, and tune lights. Shadow controls live here.</p>
+    </div>
+  </div>
+
+  <div class="card" data-choice="material" onclick="toggleSelect(this)">
+    <div class="card-image" style="background:#f3f0ea;align-items:stretch;justify-content:stretch;padding:12px">
+      <div style="width:100%;display:grid;grid-template-columns:1fr 190px;gap:10px">
+        <div style="position:relative;background:linear-gradient(135deg,#eee8dc,#dcebe6);border-radius:10px;overflow:hidden">
+          <div style="position:absolute;left:50%;top:52%;width:88px;height:118px;transform:translate(-50%,-50%);border-radius:12px;background:linear-gradient(90deg,rgba(255,255,255,.2),transparent),linear-gradient(#171717 0 24%,#ff6b2b 24% 38%,#d8fff5 38%);box-shadow:0 26px 46px rgba(58,45,26,.22)"></div>
+          <div style="position:absolute;left:28px;top:28px;display:grid;gap:5px"><span style="width:48px;height:18px;background:#171717;border-radius:5px"></span><span style="width:48px;height:18px;background:#ff6b2b;border-radius:5px"></span><span style="width:48px;height:18px;background:#7ce0ff;border-radius:5px"></span></div>
+        </div>
+        <div style="background:#fffaf1;border-left:1px solid rgba(23,23,23,.1);padding:10px;display:grid;align-content:start;gap:8px">
+          <strong style="font-size:13px">Material</strong>
+          <span style="height:24px;background:#171717;border-radius:7px"></span>
+          <span style="height:8px;background:linear-gradient(90deg,#ff6b2b 72%,#e2dbcf 72%);border-radius:999px"></span>
+          <span style="height:8px;background:linear-gradient(90deg,#7ce0ff 18%,#e2dbcf 18%);border-radius:999px"></span>
+          <span style="height:8px;background:linear-gradient(90deg,#d7ff64 36%,#e2dbcf 36%);border-radius:999px"></span>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>Material</h3>
+      <p>Choose material family and tune PBR/physical parameters with explanations.</p>
+    </div>
+  </div>
+
+  <div class="card" data-choice="texture" onclick="toggleSelect(this)">
+    <div class="card-image" style="background:#f3f0ea;align-items:stretch;justify-content:stretch;padding:12px">
+      <div style="width:100%;display:grid;grid-template-columns:1fr 190px;gap:10px">
+        <div style="position:relative;background:linear-gradient(135deg,#eee8dc,#dcebe6);border-radius:10px;overflow:hidden">
+          <div style="position:absolute;left:50%;top:52%;width:88px;height:118px;transform:translate(-50%,-50%);border-radius:12px;background:repeating-linear-gradient(0deg,rgba(23,23,23,.08) 0 5px,transparent 5px 10px),repeating-linear-gradient(90deg,rgba(255,107,43,.28) 0 8px,transparent 8px 16px),#fffaf1"></div>
+          <div style="position:absolute;left:26px;bottom:24px;width:130px;height:82px;border:1px solid rgba(23,23,23,.12);border-radius:8px;background:#fffaf1;display:grid;grid-template-columns:repeat(3,1fr);gap:5px;padding:6px"><span style="background:#ff6b2b;border-radius:4px"></span><span style="background:#171717;border-radius:4px"></span><span style="background:#7ce0ff;border-radius:4px"></span><span style="background:#d7ff64;border-radius:4px"></span><span style="background:#f0eadf;border-radius:4px"></span><span style="background:#fff;border-radius:4px"></span></div>
+        </div>
+        <div style="background:#fffaf1;border-left:1px solid rgba(23,23,23,.1);padding:10px;display:grid;align-content:start;gap:8px">
+          <strong style="font-size:13px">Texture</strong>
+          <span style="height:24px;background:#171717;border-radius:7px"></span>
+          <span style="height:24px;background:#f0eadf;border-radius:7px"></span>
+          <span style="height:24px;background:#f0eadf;border-radius:7px"></span>
+          <span style="height:24px;background:#f0eadf;border-radius:7px"></span>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>Texture</h3>
+      <p>Control maps, UV grid, texture strengths, channel visibility, and normal/AO impact.</p>
+    </div>
+  </div>
+
+  <div class="card" data-choice="world" onclick="toggleSelect(this)">
+    <div class="card-image" style="background:#f3f0ea;align-items:stretch;justify-content:stretch;padding:12px">
+      <div style="width:100%;display:grid;grid-template-columns:1fr 190px;gap:10px">
+        <div style="position:relative;background:radial-gradient(circle at 50% 36%,#fff,transparent 20%),linear-gradient(135deg,#171717,#37545b 46%,#f3f0ea);border-radius:10px;overflow:hidden">
+          <div style="position:absolute;left:50%;top:54%;width:88px;height:118px;transform:translate(-50%,-50%);border-radius:12px;background:linear-gradient(#fffaf1 0 30%,#ff6b2b 30% 42%,#fffaf1 42%);box-shadow:0 28px 48px rgba(0,0,0,.28)"></div>
+          <div style="position:absolute;left:20px;top:20px;width:86px;height:28px;border:1px solid rgba(255,250,241,.2);border-radius:999px;background:rgba(255,250,241,.12)"></div>
+        </div>
+        <div style="background:#fffaf1;border-left:1px solid rgba(23,23,23,.1);padding:10px;display:grid;align-content:start;gap:8px">
+          <strong style="font-size:13px">World</strong>
+          <span style="height:24px;background:#171717;border-radius:7px"></span>
+          <span style="height:28px;background:linear-gradient(90deg,#171717,#7ce0ff,#fffaf1);border-radius:7px"></span>
+          <span style="height:24px;background:#f0eadf;border-radius:7px"></span>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>World</h3>
+      <p>Change background, environment lighting, ground, camera perception, and render output.</p>
+    </div>
+  </div>
+</div>
+
+<div class="mockup">
+  <div class="mockup-header">Light workspace</div>
+  <div class="mockup-body" style="padding:0;background:#10110f">
+    <div style="height:520px;background:#f3f0ea;color:#171717;display:grid;grid-template-columns:1fr 380px;font-family:Inter,system-ui,sans-serif;overflow:hidden">
+      <section style="position:relative;background:linear-gradient(135deg,#eee8dc,#dcebe6)">
+        <div style="position:absolute;left:24px;top:22px;padding:12px 14px;border-radius:14px;background:rgba(255,250,241,.74);box-shadow:0 0 0 1px rgba(23,23,23,.07) inset">
+          <div style="font-size:10px;font-weight:900;text-transform:uppercase;color:#ff6b2b">Selected light</div>
+          <strong style="display:block;margin-top:6px;font-size:18px">Key Rect Light</strong>
+        </div>
+        <div style="position:absolute;left:50%;top:52%;width:180px;height:238px;transform:translate(-50%,-50%) rotate(-3deg);border-radius:22px;background:linear-gradient(#fffaf1 0 24%,#ff6b2b 24% 38%,#fffaf1 38%);box-shadow:0 38px 78px rgba(58,45,26,.24)"></div>
+        <div style="position:absolute;left:60%;top:24%;width:76px;height:48px;border:2px solid rgba(255,107,43,.72);border-radius:10px;background:rgba(255,107,43,.08);transform:rotate(-18deg)"></div>
+        <div style="position:absolute;left:34%;top:24%;width:44px;height:44px;border:2px solid rgba(124,224,255,.7);border-radius:50%;background:rgba(124,224,255,.08)"></div>
+        <div style="position:absolute;left:50%;bottom:20%;width:300px;height:52px;transform:translateX(-50%) perspective(260px) rotateX(62deg);border-radius:50%;background:rgba(58,45,26,.14);filter:blur(4px)"></div>
+      </section>
+      <aside style="background:#fffaf1;border-left:1px solid rgba(23,23,23,.1);padding:18px;display:grid;align-content:start;gap:14px">
+        <div><div style="font-size:10px;font-weight:900;text-transform:uppercase;color:#ff6b2b">Light controls</div><h3 style="margin:5px 0 0;font-size:22px">Build the lighting setup</h3></div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px"><span style="height:34px;border-radius:8px;background:#171717;color:#fffaf0;display:grid;place-items:center;font-size:10px;font-weight:900">Rect</span><span style="height:34px;border-radius:8px;background:#f0eadf;display:grid;place-items:center;font-size:10px;font-weight:900">Point</span><span style="height:34px;border-radius:8px;background:#f0eadf;display:grid;place-items:center;font-size:10px;font-weight:900">Spot</span></div>
+        <div style="display:grid;gap:13px">
+          <div><div style="display:flex;justify-content:space-between;font-size:11px;font-weight:850;text-transform:uppercase"><span>Intensity ?</span><b>1.35</b></div><div style="height:8px;margin-top:8px;border-radius:999px;background:linear-gradient(90deg,#ff6b2b 68%,#e2dbcf 68%)"></div></div>
+          <div><div style="display:flex;justify-content:space-between;font-size:11px;font-weight:850;text-transform:uppercase"><span>Size / softness ?</span><b>74%</b></div><div style="height:8px;margin-top:8px;border-radius:999px;background:linear-gradient(90deg,#7ce0ff 74%,#e2dbcf 74%)"></div></div>
+          <div><div style="display:flex;justify-content:space-between;font-size:11px;font-weight:850;text-transform:uppercase"><span>Color warmth ?</span><b>42%</b></div><div style="height:8px;margin-top:8px;border-radius:999px;background:linear-gradient(90deg,#d7ff64 42%,#e2dbcf 42%)"></div></div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</div>
+
+<div class="mockup">
+  <div class="mockup-header">Material workspace</div>
+  <div class="mockup-body" style="padding:0;background:#10110f">
+    <div style="height:520px;background:#f3f0ea;color:#171717;display:grid;grid-template-columns:1fr 380px;font-family:Inter,system-ui,sans-serif;overflow:hidden">
+      <section style="position:relative;background:linear-gradient(135deg,#eee8dc,#dcebe6)">
+        <div style="position:absolute;left:24px;top:22px;padding:12px 14px;border-radius:14px;background:rgba(255,250,241,.74);box-shadow:0 0 0 1px rgba(23,23,23,.07) inset">
+          <div style="font-size:10px;font-weight:900;text-transform:uppercase;color:#ff6b2b">Selected material</div>
+          <strong style="display:block;margin-top:6px;font-size:18px">MeshPhysicalMaterial</strong>
+        </div>
+        <div style="position:absolute;left:50%;top:52%;width:180px;height:238px;transform:translate(-50%,-50%) rotate(-3deg);border-radius:22px;background:linear-gradient(90deg,rgba(255,255,255,.24),transparent),linear-gradient(#171717 0 24%,#ff6b2b 24% 38%,#d8fff5 38%);box-shadow:0 38px 78px rgba(58,45,26,.24)"></div>
+      </section>
+      <aside style="background:#fffaf1;border-left:1px solid rgba(23,23,23,.1);padding:18px;display:grid;align-content:start;gap:14px">
+        <div><div style="font-size:10px;font-weight:900;text-transform:uppercase;color:#ff6b2b">Material controls</div><h3 style="margin:5px 0 0;font-size:22px">Tune surface behavior</h3></div>
+        <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px"><span style="height:34px;border-radius:8px;background:#171717;color:#fffaf0;display:grid;place-items:center;font-size:10px;font-weight:900">Standard</span><span style="height:34px;border-radius:8px;background:#f0eadf;display:grid;place-items:center;font-size:10px;font-weight:900">Physical</span><span style="height:34px;border-radius:8px;background:#f0eadf;display:grid;place-items:center;font-size:10px;font-weight:900">Toon</span><span style="height:34px;border-radius:8px;background:#f0eadf;display:grid;place-items:center;font-size:10px;font-weight:900">Clay</span></div>
+        <div style="display:grid;gap:13px">
+          <div><div style="display:flex;justify-content:space-between;font-size:11px;font-weight:850;text-transform:uppercase"><span>Roughness ?</span><b>.72</b></div><div style="height:8px;margin-top:8px;border-radius:999px;background:linear-gradient(90deg,#ff6b2b 72%,#e2dbcf 72%)"></div></div>
+          <div><div style="display:flex;justify-content:space-between;font-size:11px;font-weight:850;text-transform:uppercase"><span>Metalness ?</span><b>.08</b></div><div style="height:8px;margin-top:8px;border-radius:999px;background:linear-gradient(90deg,#7ce0ff 8%,#e2dbcf 8%)"></div></div>
+          <div><div style="display:flex;justify-content:space-between;font-size:11px;font-weight:850;text-transform:uppercase"><span>Clearcoat ?</span><b>.36</b></div><div style="height:8px;margin-top:8px;border-radius:999px;background:linear-gradient(90deg,#d7ff64 36%,#e2dbcf 36%)"></div></div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</div>
+
+<div class="mockup">
+  <div class="mockup-header">Texture workspace</div>
+  <div class="mockup-body" style="padding:0;background:#10110f">
+    <div style="height:520px;background:#f3f0ea;color:#171717;display:grid;grid-template-columns:1fr 380px;font-family:Inter,system-ui,sans-serif;overflow:hidden">
+      <section style="position:relative;background:linear-gradient(135deg,#eee8dc,#dcebe6)">
+        <div style="position:absolute;left:50%;top:52%;width:180px;height:238px;transform:translate(-50%,-50%) rotate(-3deg);border-radius:22px;background:repeating-linear-gradient(0deg,rgba(23,23,23,.08) 0 5px,transparent 5px 10px),repeating-linear-gradient(90deg,rgba(255,107,43,.28) 0 8px,transparent 8px 16px),#fffaf1;box-shadow:0 38px 78px rgba(58,45,26,.24)"></div>
+        <div style="position:absolute;left:24px;bottom:24px;width:220px;height:128px;border-radius:14px;background:rgba(255,250,241,.78);box-shadow:0 0 0 1px rgba(23,23,23,.08) inset;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:10px"><span style="background:#ff6b2b;border-radius:6px"></span><span style="background:#171717;border-radius:6px"></span><span style="background:#7ce0ff;border-radius:6px"></span><span style="background:#d7ff64;border-radius:6px"></span><span style="background:#f0eadf;border-radius:6px"></span><span style="background:#fff;border-radius:6px"></span><span style="background:#b8b0a2;border-radius:6px"></span><span style="background:#334;border-radius:6px"></span></div>
+      </section>
+      <aside style="background:#fffaf1;border-left:1px solid rgba(23,23,23,.1);padding:18px;display:grid;align-content:start;gap:14px">
+        <div><div style="font-size:10px;font-weight:900;text-transform:uppercase;color:#ff6b2b">Texture controls</div><h3 style="margin:5px 0 0;font-size:22px">Inspect map influence</h3></div>
+        <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px"><span style="height:34px;border-radius:8px;background:#171717;color:#fffaf0;display:grid;place-items:center;font-size:10px;font-weight:900">Albedo</span><span style="height:34px;border-radius:8px;background:#f0eadf;display:grid;place-items:center;font-size:10px;font-weight:900">Normal</span><span style="height:34px;border-radius:8px;background:#f0eadf;display:grid;place-items:center;font-size:10px;font-weight:900">AO</span><span style="height:34px;border-radius:8px;background:#f0eadf;display:grid;place-items:center;font-size:10px;font-weight:900">UV Grid</span></div>
+        <div style="display:grid;gap:13px">
+          <div><div style="display:flex;justify-content:space-between;font-size:11px;font-weight:850;text-transform:uppercase"><span>Normal scale ?</span><b>.48</b></div><div style="height:8px;margin-top:8px;border-radius:999px;background:linear-gradient(90deg,#7ce0ff 48%,#e2dbcf 48%)"></div></div>
+          <div><div style="display:flex;justify-content:space-between;font-size:11px;font-weight:850;text-transform:uppercase"><span>AO strength ?</span><b>.62</b></div><div style="height:8px;margin-top:8px;border-radius:999px;background:linear-gradient(90deg,#ff6b2b 62%,#e2dbcf 62%)"></div></div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</div>
+
+<div class="mockup">
+  <div class="mockup-header">World workspace</div>
+  <div class="mockup-body" style="padding:0;background:#10110f">
+    <div style="height:520px;background:#f3f0ea;color:#171717;display:grid;grid-template-columns:1fr 380px;font-family:Inter,system-ui,sans-serif;overflow:hidden">
+      <section style="position:relative;background:radial-gradient(circle at 50% 34%,#fff,transparent 18%),linear-gradient(135deg,#171717,#37545b 46%,#f3f0ea)">
+        <div style="position:absolute;left:50%;top:54%;width:180px;height:238px;transform:translate(-50%,-50%) rotate(-3deg);border-radius:22px;background:linear-gradient(#fffaf1 0 24%,#ff6b2b 24% 38%,#fffaf1 38%);box-shadow:0 38px 78px rgba(0,0,0,.28)"></div>
+        <div style="position:absolute;left:24px;top:24px;padding:12px 14px;border-radius:14px;background:rgba(255,250,241,.16);color:#fffaf0;box-shadow:0 0 0 1px rgba(255,250,241,.15) inset"><strong style="font-size:18px">Studio gradient</strong></div>
+      </section>
+      <aside style="background:#fffaf1;border-left:1px solid rgba(23,23,23,.1);padding:18px;display:grid;align-content:start;gap:14px">
+        <div><div style="font-size:10px;font-weight:900;text-transform:uppercase;color:#ff6b2b">World controls</div><h3 style="margin:5px 0 0;font-size:22px">Set environment and stage</h3></div>
+        <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px"><span style="height:34px;border-radius:8px;background:#171717;color:#fffaf0;display:grid;place-items:center;font-size:10px;font-weight:900">Studio</span><span style="height:34px;border-radius:8px;background:#f0eadf;display:grid;place-items:center;font-size:10px;font-weight:900">Solid</span><span style="height:34px;border-radius:8px;background:#f0eadf;display:grid;place-items:center;font-size:10px;font-weight:900">Gradient</span><span style="height:34px;border-radius:8px;background:#f0eadf;display:grid;place-items:center;font-size:10px;font-weight:900">HDRI</span></div>
+        <div style="display:grid;gap:13px">
+          <div><div style="display:flex;justify-content:space-between;font-size:11px;font-weight:850;text-transform:uppercase"><span>Environment intensity ?</span><b>1.2</b></div><div style="height:8px;margin-top:8px;border-radius:999px;background:linear-gradient(90deg,#ff6b2b 62%,#e2dbcf 62%)"></div></div>
+          <div><div style="display:flex;justify-content:space-between;font-size:11px;font-weight:850;text-transform:uppercase"><span>Ground opacity ?</span><b>.32</b></div><div style="height:8px;margin-top:8px;border-radius:999px;background:linear-gradient(90deg,#7ce0ff 32%,#e2dbcf 32%)"></div></div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</div>

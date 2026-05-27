@@ -64,6 +64,14 @@ its visual composition.
 ## AI Design Constraints
 
 - Before visual changes, read this file and `AGENTS.md`.
+- Before planning or implementing lab/demo UI, read
+  `docs/design-workflow/webgl-portfolio-design-skill.md`.
+- For substantial demo design work, follow
+  `docs/design-workflow/product-design-playbook.md`.
+- Before revisiting archived visual directions, read
+  `docs/design-workflow/design-archive-index.md`.
+- When preserving a design direction, save it under `docs/design-archives/` and
+  update the archive index.
 - Preserve the Three.js-first architecture unless the user explicitly changes it.
 - Do not introduce React Three Fiber as the primary graphics layer.
 - R3F may be used later for isolated experiments only.
