@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Texture Workspace Design V1</title>
+    <style>
+      :root {
+        color: #171717;
+        background: #0d100f;
+        font-family:
+          Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+          "Segoe UI", sans-serif;
+      }
+
+      * { box-sizing: border-box; }
+      body { margin: 0; min-width: 1180px; background: #0d100f; }
+
+      .frame {
+        min-height: 100vh;
+        display: grid;
+        grid-template-rows: 64px minmax(0, 1fr);
+        background:
+          radial-gradient(circle at 42% 26%, rgba(255, 255, 255, 0.52), transparent 17rem),
+          radial-gradient(circle at 48% 50%, rgba(255, 107, 43, 0.14), transparent 26rem),
+          radial-gradient(circle at 70% 58%, rgba(124, 224, 255, 0.16), transparent 30rem),
+          linear-gradient(135deg, #eee8dc 0%, #dcebe6 100%);
+        overflow: hidden;
+      }
+
+      .topbar {
+        z-index: 5;
+        display: grid;
+        grid-template-columns: 300px 1fr 360px;
+        align-items: center;
+        padding: 0 18px;
+        border-bottom: 1px solid rgba(23, 23, 23, 0.1);
+        background: rgba(255, 250, 241, 0.88);
+        backdrop-filter: blur(18px);
+      }
+
+      .brand, .tabs, .actions, .material-row, .row-main, .row-actions, .param-head, .swatches {
+        display: flex;
+        align-items: center;
+      }
+
+      .brand { gap: 12px; }
+      .back, .icon-btn, .row-icon { display: grid; place-items: center; }
+      .back {
+        width: 34px; height: 34px; border: 0; border-radius: 9px;
+        background: #171717; color: #fffaf0; font-size: 1rem;
+      }
+
+      .eyebrow {
+        margin: 0; color: #ff6b2b; font-size: 0.62rem; font-weight: 900;
+        letter-spacing: 0.12em; text-transform: uppercase;
+      }
+      .brand strong { display:block; margin-top:2px; font-size:.9rem; line-height:1.05; }
+
+      .tabs {
+        justify-self: center; gap: 4px; padding: 4px; border-radius: 12px; background: #ebe4d8;
+      }
+      .tab {
+        min-width: 92px; height: 34px; border:0; border-radius:8px; background:transparent;
+        color:#665d53; font:inherit; font-size:.66rem; font-weight:900; text-transform:uppercase;
+      }
+      .tab.is-active { background:#171717; color:#fffaf0; }
+      .actions { justify-self:end; gap:8px; }
+      .icon-btn, .text-btn {
+        height:34px; border:0; border-radius:9px; background:rgba(255,250,241,.82);
+        box-shadow:0 0 0 1px rgba(23,23,23,.08) inset; color:#171717;
+        font:inherit; font-size:.66rem; font-weight:900; text-transform:uppercase;
+      }
+      .icon-btn { width:34px; }
+      .text-btn { padding:0 12px; }
+      .capture { background:#d7ff64; box-shadow:none; }
+
+      .main {
+        display:grid;
+        grid-template-columns:minmax(0,1fr) 420px;
+        min-height:0;
+      }
+
+      .stage {
+        position:relative;
+        min-width:0;
+        overflow:hidden;
+      }
+      .stage-grid {
+        position:absolute; inset:0;
+        background-image:
+          linear-gradient(rgba(23,23,23,.055) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(23,23,23,.045) 1px, transparent 1px);
+        background-size:48px 48px;
+        mask-image:radial-gradient(circle at 50% 52%, black, transparent 72%);
+        opacity:.55;
+      }
+
+      .summary {
+        position:absolute; top:26px; left:28px; width:360px; padding:14px; border-radius:14px;
+        background:rgba(255,250,241,.72);
+        box-shadow:0 18px 48px rgba(58,45,26,.08),0 0 0 1px rgba(23,23,23,.07) inset;
+        backdrop-filter:blur(16px);
+      }
+      .summary h1 { margin:6px 0 0; font-size:1.18rem; line-height:1.05; }
+      .summary p { margin:7px 0 0; color:#5f574f; font-size:.78rem; line-height:1.45; }
+
+      .model {
+        position:absolute; left:50%; top:50%; width:280px; height:370px;
+        transform:translate(-50%,-47%) rotate(-3deg); border-radius:26px;
+        background:
+          linear-gradient(90deg, rgba(23,23,23,.18), transparent 15%, transparent 85%, rgba(23,23,23,.13)),
+          linear-gradient(180deg, #171717 0 20%, #ff6b2b 20% 35%, #d8fff5 35% 100%);
+        box-shadow:0 46px 100px rgba(58,45,26,.28);
+      }
+      .model::before {
+        content:""; position:absolute; left:32px; right:32px; top:142px; height:62px;
+        border:1px solid rgba(23,23,23,.18); border-radius:10px; background:rgba(255,250,241,.2);
+      }
+      .model::after {
+        content:""; position:absolute; left:40px; right:40px; bottom:50px; height:12px;
+        border-radius:999px; background:#171717;
+      }
+
+      .surface-callout {
+        position:absolute; right:10%; top:23%; width:190px; padding:12px; border-radius:14px;
+        background:rgba(23,23,23,.9); color:#fffaf0; box-shadow:0 22px 58px rgba(0,0,0,.2);
+      }
+      .surface-callout p { margin:0; color:rgba(255,250,241,.7); font-size:.72rem; line-height:1.4; }
+      .surface-callout strong { display:block; margin-bottom:5px; font-size:.82rem; }
+      .surface-callout::after {
+        content:""; position:absolute; left:-44px; top:52px; width:44px; height:1px;
+        background:rgba(23,23,23,.5);
+      }
+
+      .shadow {
+        position:absolute; left:50%; bottom:19%; width:390px; height:58px; border-radius:50%;
+        background:rgba(58,45,26,.15); filter:blur(5px);
+        transform:translateX(-50%) perspective(300px) rotateX(62deg);
+      }
+
+      .stage-actions, .canvas-tools { position:absolute; display:flex; gap:8px; }
+      .stage-actions { left:28px; bottom:26px; }
+      .canvas-tools { right:26px; bottom:26px; gap:6px; }
+      .primary-stage, .secondary-stage {
+        height:38px; border:0; border-radius:10px; padding:0 13px;
+        font:inherit; font-size:.66rem; font-weight:900; text-transform:uppercase;
+      }
+      .primary-stage { background:#171717; color:#fffaf0; }
+      .secondary-stage {
+        background:rgba(255,250,241,.82); box-shadow:0 0 0 1px rgba(23,23,23,.08) inset; color:#171717;
+      }
+
+      .rail {
+        display:grid; grid-template-rows:auto minmax(0,1fr); min-height:0;
+        border-left:1px solid rgba(23,23,23,.1); background:rgba(255,250,241,.94);
+      }
+      .rail-header { padding:20px 20px 14px; }
+      .rail-title-row { display:flex; align-items:start; justify-content:space-between; gap:12px; }
+      .rail h2 { margin:5px 0 0; font-size:1.45rem; font-weight:650; line-height:1.04; }
+      .count {
+        display:inline-flex; align-items:center; height:30px; padding:0 9px; border-radius:8px;
+        background:#f0eadf; font-size:.64rem; font-weight:900; text-transform:uppercase; white-space:nowrap;
+      }
+      .rail-scroll {
+        min-height:0; overflow:hidden; padding:0 20px 20px; display:grid; align-content:start; gap:16px;
+      }
+
+      .section + .section { padding-top:16px; border-top:1px solid rgba(23,23,23,.08); }
+      .section-label {
+        margin:0 0 10px; color:#71685d; font-size:.64rem; font-weight:900;
+        letter-spacing:.08em; text-transform:uppercase;
+      }
+
+      .add-row { display:grid; grid-template-columns:1fr auto; gap:8px; }
+      .select-like, .add-btn {
+        height:36px; border:0; border-radius:9px; font:inherit; font-size:.68rem; font-weight:900; text-transform:uppercase;
+      }
+      .select-like {
+        display:flex; align-items:center; justify-content:space-between; padding:0 11px; background:#f0eadf; color:#171717;
+      }
+      .add-btn { padding:0 12px; background:#171717; color:#fffaf0; }
+
+      .material-list { display:grid; gap:7px; }
+      .material-row {
+        justify-content:space-between; gap:8px; min-height:44px; padding:7px 8px;
+        border-radius:10px; background:#f0eadf;
+      }
+      .material-row.is-selected { background:#171717; color:#fffaf0; }
+      .row-main { gap:8px; min-width:0; }
+      .row-icon {
+        width:26px; height:26px; border-radius:8px; background:var(--tone); color:#171717;
+        font-size:.72rem; font-weight:900;
+      }
+      .row-copy { min-width:0; }
+      .row-copy strong { display:block; overflow:hidden; font-size:.76rem; line-height:1.05; text-overflow:ellipsis; white-space:nowrap; }
+      .row-copy span { display:block; margin-top:2px; color:#6b6259; font-size:.62rem; font-weight:850; text-transform:uppercase; }
+      .is-selected .row-copy span { color:rgba(255,250,240,.58); }
+      .row-actions { gap:5px; }
+      .mini {
+        display:grid; place-items:center; width:24px; height:24px; border-radius:7px;
+        background:rgba(255,250,241,.2); color:inherit; font-size:.66rem; font-weight:900;
+      }
+
+      .mode-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; }
+      .mode-card {
+        min-height:58px; padding:10px; border-radius:10px; background:#f0eadf;
+        box-shadow:0 0 0 1px rgba(23,23,23,.08) inset;
+      }
+      .mode-card.is-active { background:#171717; color:#fffaf0; }
+      .mode-card strong { display:block; font-size:.75rem; line-height:1.08; }
+      .mode-card span {
+        display:block; margin-top:5px; color:#6b6259; font-size:.6rem;
+        font-weight:850; text-transform:uppercase;
+      }
+      .mode-card.is-active span { color:rgba(255,250,240,.58); }
+      .texture-preview {
+        position:absolute; left:28px; bottom:86px; width:236px; height:136px;
+        padding:10px; border-radius:14px; background:rgba(255,250,241,.78);
+        box-shadow:0 0 0 1px rgba(23,23,23,.08) inset; display:grid;
+        grid-template-columns:repeat(4,1fr); gap:7px;
+      }
+      .texture-preview span { border-radius:7px; background:var(--color); }
+      .channel-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; }
+      .channel-card {
+        min-height:48px; padding:9px; border-radius:10px; background:#f0eadf;
+        box-shadow:0 0 0 1px rgba(23,23,23,.08) inset;
+      }
+      .channel-card.is-active { background:#171717; color:#fffaf0; }
+      .channel-card strong { display:block; font-size:.72rem; line-height:1.08; }
+      .channel-card span {
+        display:block; margin-top:5px; color:#6b6259; font-size:.58rem;
+        font-weight:850; text-transform:uppercase;
+      }
+      .channel-card.is-active span { color:rgba(255,250,240,.58); }
+      .usage-card {
+        padding:12px; border-radius:12px; background:#f0eadf;
+        box-shadow:0 0 0 1px rgba(23,23,23,.08) inset;
+      }
+      .usage-card strong { display:block; font-size:.8rem; line-height:1.15; }
+      .usage-card p { margin:7px 0 0; color:#655d54; font-size:.72rem; line-height:1.45; }
+
+      .param { display:grid; gap:8px; }
+      .param + .param { margin-top:14px; }
+      .param-head {
+        justify-content:space-between; gap:10px; font-size:.7rem; font-weight:850; text-transform:uppercase;
+      }
+      .param-name { display:inline-flex; align-items:center; gap:6px; }
+      .help {
+        display:grid; place-items:center; width:16px; height:16px; border-radius:50%; background:#ebe4d8;
+        color:#6b6259; font-size:.62rem; font-weight:900;
+      }
+      .slider { height:8px; border-radius:999px; background:linear-gradient(90deg,var(--accent) 0 var(--value),#e2dbcf var(--value)); }
+      .toggle-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
+      .toggle {
+        height:34px; border:0; border-radius:8px; background:#f0eadf; color:#171717;
+        font:inherit; font-size:.66rem; font-weight:900; text-transform:uppercase;
+      }
+      .toggle.is-active { background:#171717; color:#fffaf0; }
+      .mapping { padding:12px; border-radius:12px; background:#171717; color:#fffaf0; }
+      .mapping p { margin:8px 0 0; color:rgba(255,250,241,.72); font-size:.72rem; line-height:1.45; }
+      .mapping .section-label { color:#7ce0ff; margin-bottom:0; }
+    </style>
+  </head>
+  <body>
+    <div class="frame">
+      <header class="topbar">
+        <div class="brand">
+          <button class="back" type="button">←</button>
+          <div>
+            <p class="eyebrow">Showcase Lab</p>
+            <strong>Material & Lighting Control Lab</strong>
+          </div>
+        </div>
+        <nav class="tabs" aria-label="Workspace">
+          <button class="tab" type="button">Light</button>
+          <button class="tab" type="button">Material</button>
+          <button class="tab is-active" type="button">Texture</button>
+          <button class="tab" type="button">World</button>
+        </nav>
+        <div class="actions">
+          <button class="icon-btn" type="button">↺</button>
+          <button class="text-btn" type="button">Copy JSON</button>
+          <button class="text-btn capture" type="button">Capture</button>
+        </div>
+      </header>
+
+      <main class="main">
+        <section class="stage" aria-label="3D material scene design mockup">
+          <div class="stage-grid" aria-hidden="true"></div>
+          <aside class="summary">
+            <p class="eyebrow">Active texture set</p>
+            <h1>Milk carton PBR maps</h1>
+            <p>
+              Texture controls decide which image maps feed the active material:
+              label color, surface detail, ambient occlusion, roughness, and metalness.
+            </p>
+          </aside>
+
+          <div class="shadow" aria-hidden="true"></div>
+          <div class="model" aria-hidden="true"></div>
+          <div class="surface-callout">
+            <strong>Normal map enabled</strong>
+            <p>Small surface bumps become visible under side light without changing the model geometry.</p>
+          </div>
+          <div class="texture-preview">
+            <span style="--color:#ff6b2b"></span>
+            <span style="--color:#fffaf1"></span>
+            <span style="--color:#171717"></span>
+            <span style="--color:#7ce0ff"></span>
+            <span style="--color:#d7ff64"></span>
+            <span style="--color:#b9afa1"></span>
+            <span style="--color:#ffffff"></span>
+            <span style="--color:#374151"></span>
+          </div>
+
+          <div class="stage-actions">
+            <button class="primary-stage" type="button">Show UV grid</button>
+            <button class="secondary-stage" type="button">Isolate maps</button>
+            <button class="secondary-stage" type="button">Reset texture</button>
+          </div>
+          <div class="canvas-tools">
+            <button class="icon-btn" type="button">+</button>
+            <button class="icon-btn" type="button">−</button>
+            <button class="icon-btn" type="button">⌖</button>
+          </div>
+        </section>
+
+        <aside class="rail" aria-label="Texture control panel design mockup">
+          <header class="rail-header">
+            <div class="rail-title-row">
+              <div>
+                <p class="eyebrow">Texture controls</p>
+                <h2>Inspect map influence</h2>
+              </div>
+              <span class="count">5 maps</span>
+            </div>
+          </header>
+
+          <div class="rail-scroll">
+            <section class="section">
+              <p class="section-label">Texture source</p>
+              <div class="add-row">
+                <div class="select-like">External PBR maps <span>⌄</span></div>
+                <button class="add-btn" type="button">Apply</button>
+              </div>
+            </section>
+
+            <section class="section">
+              <p class="section-label">Map channels</p>
+              <div class="channel-grid">
+                <div class="channel-card is-active">
+                  <strong>Albedo</strong>
+                  <span>label color</span>
+                </div>
+                <div class="channel-card is-active">
+                  <strong>Normal</strong>
+                  <span>surface detail</span>
+                </div>
+                <div class="channel-card is-active">
+                  <strong>AO</strong>
+                  <span>contact depth</span>
+                </div>
+                <div class="channel-card is-active">
+                  <strong>Roughness</strong>
+                  <span>highlight breakup</span>
+                </div>
+                <div class="channel-card is-active">
+                  <strong>Metalness</strong>
+                  <span>spec response</span>
+                </div>
+                <div class="channel-card">
+                  <strong>UV Grid</strong>
+                  <span>inspection</span>
+                </div>
+              </div>
+            </section>
+
+            <section class="section">
+              <p class="section-label">Used by current material</p>
+              <div class="usage-card">
+                <strong>Physical Clearcoat reads PBR maps.</strong>
+                <p>Albedo, normal, AO, roughness, and metalness maps are feeding MeshPhysicalMaterial. Matcap is ignored in this mode.</p>
+              </div>
+            </section>
+
+            <section class="section">
+              <div class="param">
+                <div class="param-head">
+                  <span class="param-name">Normal strength <span class="help">?</span></span>
+                  <b>0.48</b>
+                </div>
+                <div class="slider" style="--accent:#7ce0ff;--value:48%"></div>
+              </div>
+              <div class="param">
+                <div class="param-head">
+                  <span class="param-name">AO strength <span class="help">?</span></span>
+                  <b>0.62</b>
+                </div>
+                <div class="slider" style="--accent:#ff6b2b;--value:62%"></div>
+              </div>
+              <div class="param">
+                <div class="param-head">
+                  <span class="param-name">UV repeat <span class="help">?</span></span>
+                  <b>1.00</b>
+                </div>
+                <div class="slider" style="--accent:#d7ff64;--value:50%"></div>
+              </div>
+            </section>
+
+            <section class="section">
+              <p class="section-label">Quick inspection</p>
+              <div class="toggle-grid">
+                <button class="toggle is-active" type="button">Isolate</button>
+                <button class="toggle" type="button">UV grid</button>
+                <button class="toggle" type="button">No maps</button>
+              </div>
+            </section>
+
+            <section class="mapping">
+              <p class="section-label">Developer mapping</p>
+              <p>
+                Texture source maps to map, normalMap, aoMap, roughnessMap,
+                metalnessMap, texture repeat/offset, color space, and UV
+                readiness checks.
+              </p>
+            </section>
+          </div>
+        </aside>
+      </main>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,165 @@
+<h2>Material & Lighting Control Lab - v6 tooltip cleanup</h2>
+<p class="subtitle">Descriptions move into title-side help tooltips. The panel stays cleaner while explanations remain available on hover/focus.</p>
+
+<div class="mockup">
+  <div class="mockup-header">Interaction rule</div>
+  <div class="mockup-body">
+    <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px">
+      <div>
+        <div class="label">Default state</div>
+        <h3>Clean controls</h3>
+        <p class="subtitle">Parameter rows show label, value, slider, and a small help icon. No paragraph under every control.</p>
+      </div>
+      <div>
+        <div class="label">On hover/focus</div>
+        <h3>Tooltip explanation</h3>
+        <p class="subtitle">The help icon explains visual effect in plain language, with a short developer mapping when useful.</p>
+      </div>
+      <div>
+        <div class="label">Persistent guidance</div>
+        <h3>One summary card</h3>
+        <p class="subtitle">The selected light/material keeps one visible summary so non-technical users are not forced to hover everywhere.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="mockup">
+  <div class="mockup-header">Clean control panel with title-side tooltips</div>
+  <div class="mockup-body" style="padding:0;background:#10110f">
+    <div style="height:760px;background:#f3f0ea;color:#171717;display:grid;grid-template-rows:58px 1fr;font-family:Inter,system-ui,sans-serif;overflow:hidden;border-radius:0 0 12px 12px">
+      <header style="display:grid;grid-template-columns:280px 1fr 300px;align-items:center;padding:0 18px;background:rgba(255,250,241,.9);border-bottom:1px solid rgba(23,23,23,.1)">
+        <div style="display:flex;align-items:center;gap:12px">
+          <span style="width:34px;height:34px;border-radius:9px;background:#171717;color:#fffaf0;display:grid;place-items:center;font-size:15px">←</span>
+          <div>
+            <div style="font-size:10px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:#ff6b2b">Showcase Lab</div>
+            <strong style="display:block;margin-top:2px;font-size:14px">Material & Lighting Control Lab</strong>
+          </div>
+        </div>
+        <div style="justify-self:center;display:flex;align-items:center;gap:8px;padding:4px;border-radius:12px;background:#ebe4d8">
+          <span style="height:32px;padding:0 13px;border-radius:8px;background:#171717;color:#fffaf0;display:flex;align-items:center;font-size:10px;font-weight:900;text-transform:uppercase">Light</span>
+          <span style="height:32px;padding:0 13px;border-radius:8px;color:#665d53;display:flex;align-items:center;font-size:10px;font-weight:900;text-transform:uppercase">Material</span>
+          <span style="height:32px;padding:0 13px;border-radius:8px;color:#665d53;display:flex;align-items:center;font-size:10px;font-weight:900;text-transform:uppercase">Texture</span>
+          <span style="height:32px;padding:0 13px;border-radius:8px;color:#665d53;display:flex;align-items:center;font-size:10px;font-weight:900;text-transform:uppercase">World</span>
+        </div>
+        <div style="justify-self:end;display:flex;gap:8px">
+          <span style="height:34px;width:34px;border-radius:9px;background:#fff;box-shadow:0 0 0 1px rgba(23,23,23,.08) inset;display:grid;place-items:center">↺</span>
+          <span style="height:34px;padding:0 12px;border-radius:9px;background:#fff;box-shadow:0 0 0 1px rgba(23,23,23,.08) inset;display:flex;align-items:center;font-size:10px;font-weight:900;text-transform:uppercase">Copy JSON</span>
+          <span style="height:34px;padding:0 12px;border-radius:9px;background:#d7ff64;display:flex;align-items:center;font-size:10px;font-weight:900;text-transform:uppercase">Capture</span>
+        </div>
+      </header>
+
+      <main style="display:grid;grid-template-columns:1fr 390px;min-height:0">
+        <section style="position:relative;min-width:0;background:
+          radial-gradient(circle at 46% 32%,rgba(255,255,255,.72),transparent 14%),
+          radial-gradient(circle at 50% 52%,rgba(255,107,43,.11),transparent 30%),
+          radial-gradient(circle at 70% 58%,rgba(124,224,255,.14),transparent 34%),
+          linear-gradient(135deg,#eee8dc,#dcebe6)">
+          <div style="position:absolute;left:24px;top:22px;width:310px;padding:13px 14px;border-radius:14px;background:rgba(255,250,241,.74);box-shadow:0 18px 48px rgba(58,45,26,.08),0 0 0 1px rgba(23,23,23,.07) inset;backdrop-filter:blur(16px)">
+            <div style="font-size:10px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:#ff6b2b">Selected light</div>
+            <strong style="display:block;margin-top:6px;font-size:18px">Key Rect Light</strong>
+            <p style="margin:6px 0 0;color:#5f574f;font-size:12px;line-height:1.42">Large rectangular light creates broad highlights and softer product shadows.</p>
+          </div>
+
+          <div style="position:absolute;left:50%;top:50%;width:260px;height:350px;transform:translate(-50%,-47%) rotate(-3deg);border-radius:24px;background:
+            linear-gradient(90deg,rgba(23,23,23,.16),transparent 15%,transparent 85%,rgba(23,23,23,.12)),
+            linear-gradient(180deg,#fffaf1 0 22%,#ff6b2b 22% 36%,#fdf7ee 36% 100%);
+            box-shadow:0 44px 96px rgba(58,45,26,.25)">
+            <div style="position:absolute;left:30px;right:30px;top:138px;height:56px;border:1px solid rgba(23,23,23,.18);border-radius:10px"></div>
+            <div style="position:absolute;left:36px;right:36px;bottom:46px;height:12px;background:#171717;border-radius:999px"></div>
+          </div>
+
+          <div style="position:absolute;left:58%;top:25%;width:76px;height:50px;border:2px solid rgba(255,107,43,.72);border-radius:10px;background:rgba(255,107,43,.08);transform:rotate(-18deg);box-shadow:0 0 34px rgba(255,107,43,.22)"></div>
+          <div style="position:absolute;left:34%;top:24%;width:44px;height:44px;border:2px solid rgba(124,224,255,.7);border-radius:50%;background:rgba(124,224,255,.08);box-shadow:0 0 28px rgba(124,224,255,.2)"></div>
+          <div style="position:absolute;left:50%;bottom:22%;width:360px;height:56px;transform:translateX(-50%) perspective(300px) rotateX(62deg);border-radius:50%;background:rgba(58,45,26,.14);filter:blur(4px)"></div>
+        </section>
+
+        <aside style="background:rgba(255,250,241,.94);border-left:1px solid rgba(23,23,23,.1);display:grid;grid-template-rows:auto 1fr;min-height:0">
+          <div style="padding:18px 18px 14px">
+            <div style="display:flex;align-items:center;justify-content:space-between">
+              <div>
+                <div style="font-size:10px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:#ff6b2b">Light controls</div>
+                <h3 style="margin:5px 0 0;font-size:22px;line-height:1.05;font-weight:650">Build the lighting setup</h3>
+              </div>
+              <span style="height:30px;padding:0 9px;border-radius:8px;background:#f0eadf;font-size:10px;font-weight:900;text-transform:uppercase;display:flex;align-items:center">3 lights</span>
+            </div>
+          </div>
+
+          <div style="min-height:0;overflow:hidden;padding:0 18px 18px;display:grid;align-content:start;gap:16px">
+            <section style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px">
+              <span style="height:34px;border-radius:8px;background:#171717;color:#fffaf0;display:grid;place-items:center;font-size:10px;font-weight:900">Rect</span>
+              <span style="height:34px;border-radius:8px;background:#f0eadf;display:grid;place-items:center;font-size:10px;font-weight:900">Point</span>
+              <span style="height:34px;border-radius:8px;background:#f0eadf;display:grid;place-items:center;font-size:10px;font-weight:900">Spot</span>
+            </section>
+
+            <section>
+              <div style="font-size:10px;font-weight:900;text-transform:uppercase;color:#71685d;margin-bottom:10px">Selected light parameters</div>
+              <div style="display:grid;gap:15px">
+                <div>
+                  <div style="display:flex;align-items:center;justify-content:space-between;font-size:11px;font-weight:850;text-transform:uppercase">
+                    <span style="display:flex;align-items:center;gap:6px">Intensity <i style="width:16px;height:16px;border-radius:50%;background:#ebe4d8;color:#6b6259;display:grid;place-items:center;font-style:normal;font-size:10px">?</i></span>
+                    <b>1.35</b>
+                  </div>
+                  <div style="height:8px;margin-top:8px;border-radius:999px;background:linear-gradient(90deg,#ff6b2b 0 68%,#e2dbcf 68%)"></div>
+                </div>
+                <div>
+                  <div style="display:flex;align-items:center;justify-content:space-between;font-size:11px;font-weight:850;text-transform:uppercase">
+                    <span style="display:flex;align-items:center;gap:6px">Size / softness <i style="width:16px;height:16px;border-radius:50%;background:#ebe4d8;color:#6b6259;display:grid;place-items:center;font-style:normal;font-size:10px">?</i></span>
+                    <b>74%</b>
+                  </div>
+                  <div style="height:8px;margin-top:8px;border-radius:999px;background:linear-gradient(90deg,#7ce0ff 0 74%,#e2dbcf 74%)"></div>
+                </div>
+                <div>
+                  <div style="display:flex;align-items:center;justify-content:space-between;font-size:11px;font-weight:850;text-transform:uppercase">
+                    <span style="display:flex;align-items:center;gap:6px">Color warmth <i style="width:16px;height:16px;border-radius:50%;background:#ebe4d8;color:#6b6259;display:grid;place-items:center;font-style:normal;font-size:10px">?</i></span>
+                    <b>42%</b>
+                  </div>
+                  <div style="height:8px;margin-top:8px;border-radius:999px;background:linear-gradient(90deg,#d7ff64 0 42%,#e2dbcf 42%)"></div>
+                </div>
+              </div>
+            </section>
+
+            <section style="position:relative;padding:12px;border-radius:12px;background:#171717;color:#fffaf0">
+              <div style="font-size:10px;font-weight:900;text-transform:uppercase;color:#7ce0ff;margin-bottom:6px">Tooltip preview</div>
+              <strong style="font-size:13px">Size / softness</strong>
+              <p style="margin:6px 0 0;color:rgba(255,250,241,.72);font-size:11px;line-height:1.45">Larger lights create softer shadows and a more commercial product-photography feel. Developer: maps to RectAreaLight width/height.</p>
+              <div style="position:absolute;left:-18px;top:54px;width:0;height:0;border-top:8px solid transparent;border-bottom:8px solid transparent;border-right:8px solid #171717"></div>
+            </section>
+
+            <section style="padding-top:2px">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+                <div style="display:flex;align-items:center;gap:6px;font-size:10px;font-weight:900;text-transform:uppercase;color:#71685d">Position <i style="width:16px;height:16px;border-radius:50%;background:#ebe4d8;color:#6b6259;display:grid;place-items:center;font-style:normal;font-size:10px">?</i></div>
+                <span style="font-size:10px;font-weight:900;color:#ff6b2b">drag helper or type</span>
+              </div>
+              <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">
+                <span style="height:34px;padding:0 9px;border-radius:8px;background:#f0eadf;display:flex;align-items:center;justify-content:space-between;font-size:10px;font-weight:900">X <b>1.2</b></span>
+                <span style="height:34px;padding:0 9px;border-radius:8px;background:#f0eadf;display:flex;align-items:center;justify-content:space-between;font-size:10px;font-weight:900">Y <b>2.6</b></span>
+                <span style="height:34px;padding:0 9px;border-radius:8px;background:#f0eadf;display:flex;align-items:center;justify-content:space-between;font-size:10px;font-weight:900">Z <b>3.1</b></span>
+              </div>
+            </section>
+
+            <section style="padding-top:14px;border-top:1px solid rgba(23,23,23,.08)">
+              <div style="font-size:10px;font-weight:900;text-transform:uppercase;color:#71685d;margin-bottom:8px">Shadows</div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+                <span style="height:36px;border-radius:8px;background:#171717;color:#fffaf0;display:grid;place-items:center;font-size:10px;font-weight:900">Cast on</span>
+                <span style="height:36px;border-radius:8px;background:#f0eadf;display:grid;place-items:center;font-size:10px;font-weight:900">Ground visible</span>
+              </div>
+            </section>
+          </div>
+        </aside>
+      </main>
+    </div>
+  </div>
+</div>
+
+<div class="mockup">
+  <div class="mockup-header">Tooltip component behavior</div>
+  <div class="mockup-body">
+    <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px">
+      <div><div class="label">Placement</div><h3>Title-side ?</h3><p class="subtitle">Every parameter label gets a 16px help icon after the title, keyboard focusable.</p></div>
+      <div><div class="label">Content</div><h3>2 layers max</h3><p class="subtitle">Plain-language visual effect first. Developer mapping second, short and optional.</p></div>
+      <div><div class="label">Density</div><h3>Hide paragraphs</h3><p class="subtitle">No description under normal sliders. Only selected object summary stays visible.</p></div>
+      <div><div class="label">Accessibility</div><h3>Hover + focus</h3><p class="subtitle">Use Base UI Tooltip so mouse, keyboard, and touch fallbacks are handled properly.</p></div>
+    </div>
+  </div>
+</div>

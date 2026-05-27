@@ -15,6 +15,13 @@
 - `src/webgl` contains raw Three.js systems, scenes, and objects.
 - `src/styles` contains global CSS for layout and visual system.
 - `DESIGN.md` is the source of truth for visual direction.
+- `docs/design-workflow/webgl-portfolio-design-skill.md` contains the project
+  design workflow for WebGL portfolio and lab UI work.
+- `docs/design-workflow/product-design-playbook.md` defines how product briefs,
+  capability maps, interaction models, live design drafts, and implementation
+  specs should be created for interactive demos.
+- `docs/design-workflow/design-archive-index.md` indexes saved design drafts and
+  explains where to archive future visual directions.
 
 ## Graphics Rules
 
@@ -44,6 +51,23 @@
 The current foundation intentionally uses placeholder visuals. The user plans to
 provide replacement assets later. Preserve the slots and interaction hooks so
 assets can be swapped without rewriting the whole app.
+
+## Design Workflow
+
+- Before planning or implementing lab/demo UI, read
+  `docs/design-workflow/webgl-portfolio-design-skill.md`.
+- For substantial demo design work, follow
+  `docs/design-workflow/product-design-playbook.md`; prefer live design drafts
+  and capability maps over static Figma-style flowcharts.
+- Before revisiting previous visual directions, read
+  `docs/design-workflow/design-archive-index.md`.
+- When the user asks to preserve a design direction, archive it under
+  `docs/design-archives/` and update the archive index.
+- Product design drafts should be grouped by demo under
+  `docs/product-design/<demo-id>/<topic>/`; read the folder `README.md` first.
+- Design references include three.js official examples, Awwwards WebGL/Three.js
+  sites, Air Center, and Lusion Projects. Use them as quality references, not
+  templates to copy.
 
 ## GIS Demo Notes
 

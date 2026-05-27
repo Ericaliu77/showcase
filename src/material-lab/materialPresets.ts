@@ -21,8 +21,9 @@ export type LightPresetId = 'side-gloss' | 'back-rim' | 'texture-check' | 'studi
 export type MaterialPreset = {
   id: MaterialPresetId;
   label: string;
+  shortName: string;
   family:
-    | 'Original GLB'
+    | 'Imported PBR'
     | 'MeshStandardMaterial'
     | 'MeshPhysicalMaterial'
     | 'MeshToonMaterial'
@@ -60,42 +61,49 @@ export const materialPresets: MaterialPreset[] = [
   {
     id: 'original',
     label: 'Original',
-    family: 'Original GLB',
+    shortName: 'PBR source',
+    family: 'Imported PBR',
     description: 'Use the imported milk carton model with its PBR texture set.',
   },
   {
     id: 'standard',
     label: 'Standard',
+    shortName: 'Standard',
     family: 'MeshStandardMaterial',
     description: 'PBR baseline for roughness, metalness, and texture maps.',
   },
   {
     id: 'physical-clearcoat',
     label: 'Clearcoat',
+    shortName: 'Physical',
     family: 'MeshPhysicalMaterial',
     description: 'Glossy coated-cardboard look using clearcoat controls.',
   },
   {
     id: 'physical-transmission',
     label: 'Translucent',
+    shortName: 'Physical',
     family: 'MeshPhysicalMaterial',
     description: 'Milky plastic or waxed packaging with transmission and thickness.',
   },
   {
     id: 'toon',
     label: 'Toon',
+    shortName: 'Toon',
     family: 'MeshToonMaterial',
     description: 'Flat stepped lighting for stylized material comparison.',
   },
   {
     id: 'normal',
     label: 'Normal',
+    shortName: 'Debug',
     family: 'MeshNormalMaterial',
     description: 'Geometry normal debug view for inspecting model surface direction.',
   },
   {
     id: 'matcap',
     label: 'Matcap',
+    shortName: 'Matcap',
     family: 'MeshMatcapMaterial',
     description: 'Matcap-style baked lighting similar to common model previews.',
   },

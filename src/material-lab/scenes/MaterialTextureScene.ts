@@ -1,31 +1,26 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { OBJLoader } from 'three/examples/jsm/loaders/OBJLoader.js';
 import { FlakesTexture } from 'three/examples/jsm/textures/FlakesTexture.js';
 import { createRenderer } from '../../webgl/core/createRenderer';
 import { disposeObject } from '../../webgl/core/disposeObject';
+import { LookDevRig } from '../../webgl/lookdev/LookDevRig';
+import { getDefaultLookDevState, type LookDevState } from '../../webgl/lookdev/lookDevPresets';
+import { createAssetReport, type AssetReport } from '../assetMetrics';
 import { getModelFitTransform } from '../modelFit';
-import type {
-  BackgroundPresetId,
-  LightPresetId,
-  MaterialPresetId,
-  TexturePresetId,
-} from '../materialPresets';
-import { getDefaultLightPreset, lightPresets } from '../materialPresets';
+import type { MaterialPresetId, TexturePresetId } from '../materialPresets';
 
 export type MaterialTextureSceneState = {
   material: MaterialPresetId;
   texture: TexturePresetId;
-  background: BackgroundPresetId;
-  lightPreset: LightPresetId;
-  showLights: boolean;
-  lightIntensity: {
-    key: number;
-    fill: number;
-    rim: number;
-  };
+  lookDev: LookDevState;
   rotate: boolean;
+};
+
+export type ModelHotspot = {
+  id: string;
+  label: string;
+  summary: string;
 };
 
 export type MaterialTextureSceneOptions = {
@@ -34,6 +29,7 @@ export type MaterialTextureSceneOptions = {
   onLoad?: () => void;
   onError?: (message: string) => void;
   onUvStatus?: (hasUv: boolean) => void;
+  onAssetReport?: (report: AssetReport) => void;
 };
 
 export class MaterialTextureScene {
@@ -42,63 +38,63 @@ export class MaterialTextureScene {
   private readonly camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
   private readonly controls: OrbitControls;
   private readonly clock = new THREE.Clock();
-  private readonly pmremGenerator: THREE.PMREMGenerator;
+  private readonly lookDev: LookDevRig;
   private readonly loader = new OBJLoader();
   private readonly modelRoot = new THREE.Group();
   private readonly referenceRoot = new THREE.Group();
-  private readonly lightRig = new THREE.Group();
-  private readonly lightMarkers = new THREE.Group();
+  private readonly hotspotRoot = new THREE.Group();
   private readonly originalMaterials = new Map<THREE.Mesh, THREE.Material | THREE.Material[]>();
   private readonly textureCache = new Map<string, THREE.Texture>();
   private readonly textureLoader = new THREE.TextureLoader();
-  private readonly keyLight = new THREE.DirectionalLight('#ffffff', 4.8);
-  private readonly fillLight = new THREE.PointLight('#8ddcff', 4.5, 8);
-  private readonly rimLight = new THREE.SpotLight('#ff8a4e', 8, 10, Math.PI / 5, 0.45);
   private frameId = 0;
+  private renderRequested = false;
   private modelObject: THREE.Object3D | null = null;
+  private readonly hotspotTargets = new Map<string, THREE.Vector3>();
   private modelHasUv = false;
   private width = 1;
   private height = 1;
   private currentState: MaterialTextureSceneState = {
     material: 'original',
     texture: 'external-pbr',
-    background: 'dark-room',
-    lightPreset: getDefaultLightPreset().id,
-    showLights: true,
-    lightIntensity: getDefaultLightPreset().settings,
-    rotate: true,
+    lookDev: getDefaultLookDevState(),
+    rotate: false,
   };
 
   constructor(private readonly options: MaterialTextureSceneOptions) {
-    this.renderer = createRenderer(options.canvas);
+    this.renderer = createRenderer(options.canvas, {
+      maxPixelRatio: 1.35,
+      preserveDrawingBuffer: true,
+    });
     this.renderer.setClearColor('#f0ece2', 1);
-    this.pmremGenerator = new THREE.PMREMGenerator(this.renderer);
     this.camera.position.set(3.4, 2.1, 4.2);
     this.controls = new OrbitControls(this.camera, options.canvas);
     this.configureControls();
-    this.configureLights();
     this.scene.add(
       this.modelRoot,
       this.referenceRoot,
+      this.hotspotRoot,
       this.createGround(),
-      this.createLights(),
     );
-    this.applyBackground('dark-room');
-    this.applyLightState();
+    this.lookDev = new LookDevRig({
+      scene: this.scene,
+      renderer: this.renderer,
+    });
   }
 
   start() {
     this.resize();
     window.addEventListener('resize', this.resize);
+    this.controls.addEventListener('change', this.requestRender);
     this.loadModel();
-    this.tick();
+    this.requestRender();
   }
 
   stop() {
     cancelAnimationFrame(this.frameId);
     window.removeEventListener('resize', this.resize);
+    this.controls.removeEventListener('change', this.requestRender);
     this.controls.dispose();
-    this.pmremGenerator.dispose();
+    this.lookDev.dispose();
     this.disposeGeneratedTextures();
     disposeObject(this.scene);
     this.renderer.dispose();
@@ -110,23 +106,18 @@ export class MaterialTextureScene {
       ...state,
     };
 
-    if (state.background) {
-      this.applyBackground(state.background);
-    }
-
-    if (state.lightPreset) {
-      const preset = lightPresets.find((entry) => entry.id === state.lightPreset);
-      if (preset) {
-        this.currentState.lightIntensity = preset.settings;
-      }
-    }
-
-    if (state.lightPreset || state.lightIntensity || state.showLights !== undefined) {
-      this.applyLightState();
+    if (state.lookDev) {
+      this.lookDev.applyState(state.lookDev);
+      this.requestRender();
     }
 
     if (state.material || state.texture) {
       this.applyMaterialPreset();
+      this.requestRender();
+    }
+
+    if (state.rotate !== undefined) {
+      this.requestRender();
     }
   }
 
@@ -134,19 +125,53 @@ export class MaterialTextureScene {
     this.controls.target.set(0, 0.75, 0);
     this.camera.position.set(3.4, 2.1, 4.2);
     this.controls.update();
+    this.lookDev.setBoundingTarget(this.modelObject);
+    this.requestRender();
+  }
+
+  captureImage() {
+    this.renderer.render(this.scene, this.camera);
+    return this.options.canvas.toDataURL('image/png');
+  }
+
+  focusHotspot(id: string) {
+    const target = this.hotspotTargets.get(id);
+    if (!target) {
+      return;
+    }
+
+    this.controls.target.copy(target);
+    this.camera.position.set(target.x + 2.4, target.y + 1.4, target.z + 3.2);
+    this.controls.update();
+    this.lookDev.setBoundingTarget(this.modelObject);
+    this.requestRender();
   }
 
   private loadModel() {
+    const loadStart = performance.now();
+
     this.loader.load(
       this.options.modelUrl,
       (object) => {
         this.modelObject = object;
         this.prepareModel(object);
         this.options.onUvStatus?.(this.modelHasUv);
+        this.options.onAssetReport?.(
+          createAssetReport({
+            root: object,
+            format: 'OBJ',
+            loadTimeMs: performance.now() - loadStart,
+            textureCount: 5,
+            textureSize: 2048,
+          }),
+        );
         this.modelRoot.add(object);
         this.fitModel(object);
+        this.lookDev.setBoundingTarget(object);
         this.createReferenceObjects();
+        this.createHotspots();
         this.applyMaterialPreset();
+        this.requestRender();
         this.options.onLoad?.();
       },
       undefined,
@@ -369,7 +394,7 @@ export class MaterialTextureScene {
       return cached;
     }
 
-    const texture = this.textureLoader.load(url);
+    const texture = this.textureLoader.load(url, () => this.requestRender());
     texture.colorSpace = color ? THREE.SRGBColorSpace : THREE.NoColorSpace;
     texture.wrapS = THREE.RepeatWrapping;
     texture.wrapT = THREE.RepeatWrapping;
@@ -514,59 +539,6 @@ export class MaterialTextureScene {
     this.textureCache.clear();
   }
 
-  private applyBackground(background: BackgroundPresetId) {
-    this.scene.environment?.dispose();
-    const floor = this.scene.getObjectByName('material-lab-floor') as
-      | THREE.Mesh<THREE.CircleGeometry, THREE.MeshStandardMaterial>
-      | undefined;
-    const grid = this.scene.getObjectByName('material-lab-grid') as
-      | THREE.GridHelper
-      | undefined;
-
-    if (background === 'studio') {
-      this.renderer.setClearColor('#d8d0c1', 1);
-      this.scene.background = new THREE.Color('#d8d0c1');
-      this.scene.environment = this.pmremGenerator.fromScene(
-        new RoomEnvironment(),
-        0.04,
-      ).texture;
-      this.updateGround(floor, grid, '#8d8577', '#5c594f', '#d7a04e');
-      return;
-    }
-
-    if (background === 'warm-grid') {
-      this.renderer.setClearColor('#e7dccb', 1);
-      this.scene.background = new THREE.Color('#e7dccb');
-      this.scene.environment = null;
-      this.updateGround(floor, grid, '#706b61', '#5b574f', '#ff6b2b');
-      return;
-    }
-
-    this.renderer.setClearColor('#151615', 1);
-    this.scene.background = new THREE.Color('#151615');
-    this.updateGround(floor, grid, '#2b2d2b', '#484b46', '#ff8a4e');
-    this.scene.environment = this.pmremGenerator.fromScene(new RoomEnvironment(), 0.02).texture;
-  }
-
-  private updateGround(
-    floor: THREE.Mesh<THREE.CircleGeometry, THREE.MeshStandardMaterial> | undefined,
-    grid: THREE.GridHelper | undefined,
-    floorColor: THREE.ColorRepresentation,
-    gridColor: THREE.ColorRepresentation,
-    accentColor: THREE.ColorRepresentation,
-  ) {
-    if (floor) {
-      floor.material.color.set(floorColor);
-    }
-
-    if (grid) {
-      const material = grid.material;
-      const materials = Array.isArray(material) ? material : [material];
-      materials[0]?.color.set(accentColor);
-      materials[1]?.color.set(gridColor);
-    }
-  }
-
   private createGround() {
     const grid = new THREE.GridHelper(8, 24, '#ff6b2b', '#d3cdc0');
     grid.name = 'material-lab-grid';
@@ -587,97 +559,6 @@ export class MaterialTextureScene {
     const group = new THREE.Group();
     group.add(floor, grid);
     return group;
-  }
-
-  private createLights() {
-    const group = new THREE.Group();
-    const ambient = new THREE.HemisphereLight('#fff5dd', '#324b4a', 0.55);
-
-    group.add(ambient, this.lightRig, this.lightMarkers);
-    return group;
-  }
-
-  private configureLights() {
-    this.keyLight.name = 'Key';
-    this.keyLight.position.set(-3.4, 4.2, 3.2);
-    this.fillLight.name = 'Fill';
-    this.fillLight.position.set(3.1, 2, 2.7);
-    this.rimLight.name = 'Rim';
-    this.rimLight.position.set(0.8, 3.4, -3.6);
-    this.rimLight.target.position.set(0, 1.1, 0);
-
-    this.lightRig.add(this.keyLight, this.fillLight, this.rimLight, this.rimLight.target);
-    this.lightMarkers.add(
-      this.createLightMarker('KEY', this.keyLight.position, '#ffffff'),
-      this.createLightMarker('FILL', this.fillLight.position, '#8ddcff'),
-      this.createLightMarker('RIM', this.rimLight.position, '#ff8a4e'),
-    );
-  }
-
-  private applyLightState() {
-    const { key, fill, rim } = this.currentState.lightIntensity;
-    this.keyLight.intensity = key;
-    this.fillLight.intensity = fill * 4.5;
-    this.rimLight.intensity = rim * 3.2;
-    this.lightMarkers.visible = this.currentState.showLights;
-  }
-
-  private createLightMarker(
-    label: string,
-    position: THREE.Vector3,
-    color: THREE.ColorRepresentation,
-  ) {
-    const group = new THREE.Group();
-    group.position.copy(position);
-
-    const sphere = new THREE.Mesh(
-      new THREE.SphereGeometry(0.08, 18, 18),
-      new THREE.MeshBasicMaterial({ color }),
-    );
-    const beam = new THREE.Line(
-      new THREE.BufferGeometry().setFromPoints([
-        new THREE.Vector3(0, 0, 0),
-        position.clone().multiplyScalar(-1),
-      ]),
-      new THREE.LineBasicMaterial({
-        color,
-        transparent: true,
-        opacity: 0.44,
-      }),
-    );
-    const labelSprite = this.createLabelSprite(label, color);
-    labelSprite.position.set(0, 0.18, 0);
-    group.add(sphere, beam, labelSprite);
-    return group;
-  }
-
-  private createLabelSprite(label: string, color: THREE.ColorRepresentation) {
-    const canvas = document.createElement('canvas');
-    canvas.width = 192;
-    canvas.height = 64;
-    const context = canvas.getContext('2d');
-    if (context) {
-      context.fillStyle = 'rgba(0, 0, 0, 0.62)';
-      context.fillRect(0, 0, 192, 64);
-      context.strokeStyle = new THREE.Color(color).getStyle();
-      context.lineWidth = 4;
-      context.strokeRect(2, 2, 188, 60);
-      context.fillStyle = '#ffffff';
-      context.font = '900 30px sans-serif';
-      context.textAlign = 'center';
-      context.fillText(label, 96, 42);
-    }
-
-    const texture = this.trackTexture(`label-${label}`, new THREE.CanvasTexture(canvas));
-    const sprite = new THREE.Sprite(
-      new THREE.SpriteMaterial({
-        map: texture,
-        transparent: true,
-        depthTest: false,
-      }),
-    );
-    sprite.scale.set(0.42, 0.14, 1);
-    return sprite;
   }
 
   private createReferenceObjects() {
@@ -706,6 +587,91 @@ export class MaterialTextureScene {
     this.referenceRoot.add(sphere, box, swatch);
   }
 
+  private createHotspots() {
+    const hotspots = [
+      {
+        id: 'cap',
+        label: 'Cap',
+        summary: 'Top seal and folded carton detail.',
+        position: new THREE.Vector3(0, 2.42, 0.05),
+      },
+      {
+        id: 'label',
+        label: 'Label',
+        summary: 'Main albedo panel and product branding.',
+        position: new THREE.Vector3(0.7, 1.34, 0.58),
+      },
+      {
+        id: 'base',
+        label: 'Base',
+        summary: 'Package base, scale, and roughness response.',
+        position: new THREE.Vector3(-0.55, 0.36, 0.6),
+      },
+    ];
+
+    this.hotspotRoot.clear();
+    this.hotspotTargets.clear();
+
+    hotspots.forEach((hotspot) => {
+      this.hotspotTargets.set(hotspot.id, hotspot.position);
+      this.hotspotRoot.add(
+        this.createHotspotMarker(hotspot.label, hotspot.position, '#ff6b2b'),
+      );
+    });
+  }
+
+  private createHotspotMarker(
+    label: string,
+    position: THREE.Vector3,
+    color: THREE.ColorRepresentation,
+  ) {
+    const group = new THREE.Group();
+    group.position.copy(position);
+
+    const pin = new THREE.Mesh(
+      new THREE.SphereGeometry(0.045, 18, 18),
+      new THREE.MeshBasicMaterial({ color }),
+    );
+    const ring = new THREE.Mesh(
+      new THREE.TorusGeometry(0.08, 0.006, 8, 28),
+      new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.82 }),
+    );
+    ring.rotation.x = Math.PI / 2;
+
+    const labelSprite = this.createHotspotLabel(label, color);
+    labelSprite.position.set(0.18, 0.12, 0);
+    labelSprite.scale.set(0.5, 0.15, 1);
+    group.add(pin, ring, labelSprite);
+    return group;
+  }
+
+  private createHotspotLabel(label: string, color: THREE.ColorRepresentation) {
+    const canvas = document.createElement('canvas');
+    canvas.width = 192;
+    canvas.height = 64;
+    const context = canvas.getContext('2d');
+    if (context) {
+      context.fillStyle = 'rgba(0, 0, 0, 0.62)';
+      context.fillRect(0, 0, 192, 64);
+      context.strokeStyle = new THREE.Color(color).getStyle();
+      context.lineWidth = 4;
+      context.strokeRect(2, 2, 188, 60);
+      context.fillStyle = '#ffffff';
+      context.font = '900 30px sans-serif';
+      context.textAlign = 'center';
+      context.fillText(label, 96, 42);
+    }
+
+    const texture = this.trackTexture(`hotspot-label-${label}`, new THREE.CanvasTexture(canvas));
+    return new THREE.Sprite(
+      new THREE.SpriteMaterial({
+        map: texture,
+        transparent: true,
+        depthTest: false,
+      }),
+    );
+  }
+
   private configureControls() {
     this.controls.target.set(0, 0.75, 0);
     this.controls.enableDamping = true;
@@ -726,16 +692,30 @@ export class MaterialTextureScene {
     this.camera.aspect = this.width / this.height;
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(this.width, this.height, false);
+    this.requestRender();
+  };
+
+  private readonly requestRender = () => {
+    if (this.renderRequested) {
+      return;
+    }
+
+    this.renderRequested = true;
+    this.frameId = requestAnimationFrame(this.tick);
   };
 
   private readonly tick = () => {
+    this.renderRequested = false;
     const delta = this.clock.getDelta();
     if (this.currentState.rotate && this.modelRoot.children.length > 0) {
       this.modelRoot.rotation.y += delta * 0.25;
+      this.lookDev.setBoundingTarget(this.modelObject);
     }
 
     this.controls.update();
     this.renderer.render(this.scene, this.camera);
-    this.frameId = requestAnimationFrame(this.tick);
+    if (this.currentState.rotate) {
+      this.requestRender();
+    }
   };
 }

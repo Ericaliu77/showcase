@@ -7,6 +7,7 @@ import { projects } from '../content/projects';
 import { HomeScene } from '../webgl/scenes/HomeScene';
 import { CityWhiteModelPage } from '../city/components/CityWhiteModelPage';
 import { MaterialTexturePage } from '../material-lab/components/MaterialTexturePage';
+import { ProductUvDesignPage } from '../product-uv/components/ProductUvDesignPage';
 import { PortfolioDemoPage } from '../lab/components/PortfolioDemoPage';
 import { labDemos, type LabDemoId } from '../lab/demoCatalog';
 
@@ -27,6 +28,10 @@ function App() {
 
   if (window.location.pathname === '/lab/material-texture-model') {
     return <MaterialTexturePage />;
+  }
+
+  if (window.location.pathname === '/lab/product-uv-design-lab') {
+    return <ProductUvDesignPage />;
   }
 
   if (labDemoId && labDemoId in labDemos) {

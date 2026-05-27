@@ -112,6 +112,15 @@ Lint:
 pnpm lint
 ```
 
+Enable local Git hooks:
+
+```bash
+git config core.hooksPath .githooks
+```
+
+The pre-commit hook runs `pnpm lint` before each commit. Commits are blocked
+when ESLint reports errors.
+
 ## AI Workflow
 
 This repository is being developed with an AI-assisted engineering workflow.

@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Material Workspace Design V1</title>
+    <style>
+      :root {
+        color: #171717;
+        background: #0d100f;
+        font-family:
+          Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+          "Segoe UI", sans-serif;
+      }
+
+      * { box-sizing: border-box; }
+      body { margin: 0; min-width: 1180px; background: #0d100f; }
+
+      .frame {
+        min-height: 100vh;
+        display: grid;
+        grid-template-rows: 64px minmax(0, 1fr);
+        background:
+          radial-gradient(circle at 42% 26%, rgba(255, 255, 255, 0.52), transparent 17rem),
+          radial-gradient(circle at 48% 50%, rgba(255, 107, 43, 0.14), transparent 26rem),
+          radial-gradient(circle at 70% 58%, rgba(124, 224, 255, 0.16), transparent 30rem),
+          linear-gradient(135deg, #eee8dc 0%, #dcebe6 100%);
+        overflow: hidden;
+      }
+
+      .topbar {
+        z-index: 5;
+        display: grid;
+        grid-template-columns: 300px 1fr 360px;
+        align-items: center;
+        padding: 0 18px;
+        border-bottom: 1px solid rgba(23, 23, 23, 0.1);
+        background: rgba(255, 250, 241, 0.88);
+        backdrop-filter: blur(18px);
+      }
+
+      .brand, .tabs, .actions, .material-row, .row-main, .row-actions, .param-head, .swatches {
+        display: flex;
+        align-items: center;
+      }
+
+      .brand { gap: 12px; }
+      .back, .icon-btn, .row-icon { display: grid; place-items: center; }
+      .back {
+        width: 34px; height: 34px; border: 0; border-radius: 9px;
+        background: #171717; color: #fffaf0; font-size: 1rem;
+      }
+
+      .eyebrow {
+        margin: 0; color: #ff6b2b; font-size: 0.62rem; font-weight: 900;
+        letter-spacing: 0.12em; text-transform: uppercase;
+      }
+      .brand strong { display:block; margin-top:2px; font-size:.9rem; line-height:1.05; }
+
+      .tabs {
+        justify-self: center; gap: 4px; padding: 4px; border-radius: 12px; background: #ebe4d8;
+      }
+      .tab {
+        min-width: 92px; height: 34px; border:0; border-radius:8px; background:transparent;
+        color:#665d53; font:inherit; font-size:.66rem; font-weight:900; text-transform:uppercase;
+      }
+      .tab.is-active { background:#171717; color:#fffaf0; }
+      .actions { justify-self:end; gap:8px; }
+      .icon-btn, .text-btn {
+        height:34px; border:0; border-radius:9px; background:rgba(255,250,241,.82);
+        box-shadow:0 0 0 1px rgba(23,23,23,.08) inset; color:#171717;
+        font:inherit; font-size:.66rem; font-weight:900; text-transform:uppercase;
+      }
+      .icon-btn { width:34px; }
+      .text-btn { padding:0 12px; }
+      .capture { background:#d7ff64; box-shadow:none; }
+
+      .main {
+        display:grid;
+        grid-template-columns:minmax(0,1fr) 420px;
+        min-height:0;
+      }
+
+      .stage {
+        position:relative;
+        min-width:0;
+        overflow:hidden;
+      }
+      .stage-grid {
+        position:absolute; inset:0;
+        background-image:
+          linear-gradient(rgba(23,23,23,.055) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(23,23,23,.045) 1px, transparent 1px);
+        background-size:48px 48px;
+        mask-image:radial-gradient(circle at 50% 52%, black, transparent 72%);
+        opacity:.55;
+      }
+
+      .summary {
+        position:absolute; top:26px; left:28px; width:360px; padding:14px; border-radius:14px;
+        background:rgba(255,250,241,.72);
+        box-shadow:0 18px 48px rgba(58,45,26,.08),0 0 0 1px rgba(23,23,23,.07) inset;
+        backdrop-filter:blur(16px);
+      }
+      .summary h1 { margin:6px 0 0; font-size:1.18rem; line-height:1.05; }
+      .summary p { margin:7px 0 0; color:#5f574f; font-size:.78rem; line-height:1.45; }
+
+      .model {
+        position:absolute; left:50%; top:50%; width:280px; height:370px;
+        transform:translate(-50%,-47%) rotate(-3deg); border-radius:26px;
+        background:
+          linear-gradient(90deg, rgba(23,23,23,.18), transparent 15%, transparent 85%, rgba(23,23,23,.13)),
+          linear-gradient(180deg, #171717 0 20%, #ff6b2b 20% 35%, #d8fff5 35% 100%);
+        box-shadow:0 46px 100px rgba(58,45,26,.28);
+      }
+      .model::before {
+        content:""; position:absolute; left:32px; right:32px; top:142px; height:62px;
+        border:1px solid rgba(23,23,23,.18); border-radius:10px; background:rgba(255,250,241,.2);
+      }
+      .model::after {
+        content:""; position:absolute; left:40px; right:40px; bottom:50px; height:12px;
+        border-radius:999px; background:#171717;
+      }
+
+      .surface-callout {
+        position:absolute; right:10%; top:23%; width:190px; padding:12px; border-radius:14px;
+        background:rgba(23,23,23,.9); color:#fffaf0; box-shadow:0 22px 58px rgba(0,0,0,.2);
+      }
+      .surface-callout p { margin:0; color:rgba(255,250,241,.7); font-size:.72rem; line-height:1.4; }
+      .surface-callout strong { display:block; margin-bottom:5px; font-size:.82rem; }
+      .surface-callout::after {
+        content:""; position:absolute; left:-44px; top:52px; width:44px; height:1px;
+        background:rgba(23,23,23,.5);
+      }
+
+      .shadow {
+        position:absolute; left:50%; bottom:19%; width:390px; height:58px; border-radius:50%;
+        background:rgba(58,45,26,.15); filter:blur(5px);
+        transform:translateX(-50%) perspective(300px) rotateX(62deg);
+      }
+
+      .stage-actions, .canvas-tools { position:absolute; display:flex; gap:8px; }
+      .stage-actions { left:28px; bottom:26px; }
+      .canvas-tools { right:26px; bottom:26px; gap:6px; }
+      .primary-stage, .secondary-stage {
+        height:38px; border:0; border-radius:10px; padding:0 13px;
+        font:inherit; font-size:.66rem; font-weight:900; text-transform:uppercase;
+      }
+      .primary-stage { background:#171717; color:#fffaf0; }
+      .secondary-stage {
+        background:rgba(255,250,241,.82); box-shadow:0 0 0 1px rgba(23,23,23,.08) inset; color:#171717;
+      }
+
+      .rail {
+        display:grid; grid-template-rows:auto minmax(0,1fr); min-height:0;
+        border-left:1px solid rgba(23,23,23,.1); background:rgba(255,250,241,.94);
+      }
+      .rail-header { padding:20px 20px 14px; }
+      .rail-title-row { display:flex; align-items:start; justify-content:space-between; gap:12px; }
+      .rail h2 { margin:5px 0 0; font-size:1.45rem; font-weight:650; line-height:1.04; }
+      .count {
+        display:inline-flex; align-items:center; height:30px; padding:0 9px; border-radius:8px;
+        background:#f0eadf; font-size:.64rem; font-weight:900; text-transform:uppercase; white-space:nowrap;
+      }
+      .rail-scroll {
+        min-height:0; overflow:hidden; padding:0 20px 20px; display:grid; align-content:start; gap:16px;
+      }
+
+      .section + .section { padding-top:16px; border-top:1px solid rgba(23,23,23,.08); }
+      .section-label {
+        margin:0 0 10px; color:#71685d; font-size:.64rem; font-weight:900;
+        letter-spacing:.08em; text-transform:uppercase;
+      }
+
+      .add-row { display:grid; grid-template-columns:1fr auto; gap:8px; }
+      .select-like, .add-btn {
+        height:36px; border:0; border-radius:9px; font:inherit; font-size:.68rem; font-weight:900; text-transform:uppercase;
+      }
+      .select-like {
+        display:flex; align-items:center; justify-content:space-between; padding:0 11px; background:#f0eadf; color:#171717;
+      }
+      .add-btn { padding:0 12px; background:#171717; color:#fffaf0; }
+
+      .material-list { display:grid; gap:7px; }
+      .material-row {
+        justify-content:space-between; gap:8px; min-height:44px; padding:7px 8px;
+        border-radius:10px; background:#f0eadf;
+      }
+      .material-row.is-selected { background:#171717; color:#fffaf0; }
+      .row-main { gap:8px; min-width:0; }
+      .row-icon {
+        width:26px; height:26px; border-radius:8px; background:var(--tone); color:#171717;
+        font-size:.72rem; font-weight:900;
+      }
+      .row-copy { min-width:0; }
+      .row-copy strong { display:block; overflow:hidden; font-size:.76rem; line-height:1.05; text-overflow:ellipsis; white-space:nowrap; }
+      .row-copy span { display:block; margin-top:2px; color:#6b6259; font-size:.62rem; font-weight:850; text-transform:uppercase; }
+      .is-selected .row-copy span { color:rgba(255,250,240,.58); }
+      .row-actions { gap:5px; }
+      .mini {
+        display:grid; place-items:center; width:24px; height:24px; border-radius:7px;
+        background:rgba(255,250,241,.2); color:inherit; font-size:.66rem; font-weight:900;
+      }
+
+      .swatches { gap:7px; flex-wrap:wrap; }
+      .swatch {
+        width:30px; height:30px; border-radius:9px; background:var(--color);
+        box-shadow:0 0 0 1px rgba(23,23,23,.12) inset;
+      }
+      .swatch.is-active { outline:2px solid #171717; outline-offset:2px; }
+
+      .param { display:grid; gap:8px; }
+      .param + .param { margin-top:14px; }
+      .param-head {
+        justify-content:space-between; gap:10px; font-size:.7rem; font-weight:850; text-transform:uppercase;
+      }
+      .param-name { display:inline-flex; align-items:center; gap:6px; }
+      .help {
+        display:grid; place-items:center; width:16px; height:16px; border-radius:50%; background:#ebe4d8;
+        color:#6b6259; font-size:.62rem; font-weight:900;
+      }
+      .slider { height:8px; border-radius:999px; background:linear-gradient(90deg,var(--accent) 0 var(--value),#e2dbcf var(--value)); }
+      .toggle-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
+      .toggle {
+        height:34px; border:0; border-radius:8px; background:#f0eadf; color:#171717;
+        font:inherit; font-size:.66rem; font-weight:900; text-transform:uppercase;
+      }
+      .toggle.is-active { background:#171717; color:#fffaf0; }
+      .mapping { padding:12px; border-radius:12px; background:#171717; color:#fffaf0; }
+      .mapping p { margin:8px 0 0; color:rgba(255,250,241,.72); font-size:.72rem; line-height:1.45; }
+      .mapping .section-label { color:#7ce0ff; margin-bottom:0; }
+    </style>
+  </head>
+  <body>
+    <div class="frame">
+      <header class="topbar">
+        <div class="brand">
+          <button class="back" type="button">←</button>
+          <div>
+            <p class="eyebrow">Showcase Lab</p>
+            <strong>Material & Lighting Control Lab</strong>
+          </div>
+        </div>
+        <nav class="tabs" aria-label="Workspace">
+          <button class="tab" type="button">Light</button>
+          <button class="tab is-active" type="button">Material</button>
+          <button class="tab" type="button">Texture</button>
+          <button class="tab" type="button">World</button>
+        </nav>
+        <div class="actions">
+          <button class="icon-btn" type="button">↺</button>
+          <button class="text-btn" type="button">Copy JSON</button>
+          <button class="text-btn capture" type="button">Capture</button>
+        </div>
+      </header>
+
+      <main class="main">
+        <section class="stage" aria-label="3D material scene design mockup">
+          <div class="stage-grid" aria-hidden="true"></div>
+          <aside class="summary">
+            <p class="eyebrow">Selected material</p>
+            <h1>Package Surface</h1>
+            <p>
+              Materials can be assigned to model regions. Select a material,
+              choose its family, then tune how it reacts to light.
+            </p>
+          </aside>
+
+          <div class="shadow" aria-hidden="true"></div>
+          <div class="model" aria-hidden="true"></div>
+          <div class="surface-callout">
+            <strong>Roughness: 0.72</strong>
+            <p>Higher roughness softens reflections and makes the carton feel less plastic.</p>
+          </div>
+
+          <div class="stage-actions">
+            <button class="primary-stage" type="button">+ Add material</button>
+            <button class="secondary-stage" type="button">Assign region</button>
+            <button class="secondary-stage" type="button">Preview clay</button>
+          </div>
+          <div class="canvas-tools">
+            <button class="icon-btn" type="button">+</button>
+            <button class="icon-btn" type="button">−</button>
+            <button class="icon-btn" type="button">⌖</button>
+          </div>
+        </section>
+
+        <aside class="rail" aria-label="Material control panel design mockup">
+          <header class="rail-header">
+            <div class="rail-title-row">
+              <div>
+                <p class="eyebrow">Material controls</p>
+                <h2>Tune surface behavior</h2>
+              </div>
+              <span class="count">2 materials</span>
+            </div>
+          </header>
+
+          <div class="rail-scroll">
+            <section class="section">
+              <p class="section-label">Add material object</p>
+              <div class="add-row">
+                <div class="select-like">MeshPhysicalMaterial <span>⌄</span></div>
+                <button class="add-btn" type="button">Add</button>
+              </div>
+            </section>
+
+            <section class="section">
+              <p class="section-label">Material list</p>
+              <div class="material-list">
+                <div class="material-row is-selected" style="--tone:#ff6b2b">
+                  <div class="row-main">
+                    <div class="row-icon">P</div>
+                    <div class="row-copy">
+                      <strong>Package Surface</strong>
+                      <span>Physical / front carton</span>
+                    </div>
+                  </div>
+                  <div class="row-actions">
+                    <span class="mini">👁</span>
+                    <span class="mini">⌖</span>
+                  </div>
+                </div>
+                <div class="material-row" style="--tone:#7ce0ff">
+                  <div class="row-main">
+                    <div class="row-icon">L</div>
+                    <div class="row-copy">
+                      <strong>Label Ink</strong>
+                      <span>Standard / print area</span>
+                    </div>
+                  </div>
+                  <div class="row-actions">
+                    <span class="mini">👁</span>
+                    <span class="mini">⌖</span>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section class="section">
+              <p class="section-label">Selected material inspector</p>
+              <div class="add-row">
+                <div class="select-like">Type: MeshPhysical <span>⌄</span></div>
+                <button class="add-btn" type="button">Duplicate</button>
+              </div>
+            </section>
+
+            <section class="section">
+              <p class="section-label">Base color</p>
+              <div class="swatches">
+                <span class="swatch is-active" style="--color:#fffaf1"></span>
+                <span class="swatch" style="--color:#ff6b2b"></span>
+                <span class="swatch" style="--color:#171717"></span>
+                <span class="swatch" style="--color:#7ce0ff"></span>
+                <span class="swatch" style="--color:#d7ff64"></span>
+              </div>
+            </section>
+
+            <section class="section">
+              <div class="param">
+                <div class="param-head">
+                  <span class="param-name">Roughness <span class="help">?</span></span>
+                  <b>0.72</b>
+                </div>
+                <div class="slider" style="--accent:#ff6b2b;--value:72%"></div>
+              </div>
+              <div class="param">
+                <div class="param-head">
+                  <span class="param-name">Metalness <span class="help">?</span></span>
+                  <b>0.08</b>
+                </div>
+                <div class="slider" style="--accent:#7ce0ff;--value:8%"></div>
+              </div>
+              <div class="param">
+                <div class="param-head">
+                  <span class="param-name">Clearcoat <span class="help">?</span></span>
+                  <b>0.36</b>
+                </div>
+                <div class="slider" style="--accent:#d7ff64;--value:36%"></div>
+              </div>
+            </section>
+
+            <section class="section">
+              <p class="section-label">Material behavior</p>
+              <div class="toggle-grid">
+                <button class="toggle is-active" type="button">Receive light</button>
+                <button class="toggle" type="button">Transparent</button>
+                <button class="toggle" type="button">Wireframe</button>
+              </div>
+            </section>
+
+            <section class="mapping">
+              <p class="section-label">Developer mapping</p>
+              <p>
+                Material items map to model regions and Three.js material
+                instances. Selected values update color, roughness, metalness,
+                clearcoat, opacity, wireframe, and texture slots.
+              </p>
+            </section>
+          </div>
+        </aside>
+      </main>
+    </div>
+  </body>
+</html>
